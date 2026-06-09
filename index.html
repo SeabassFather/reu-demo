@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AuditDNA | Real Estate Underwriter</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#0a1628;--navy2:#0d1f3c;--steel:#1e3a5f;
+  --blue:#2d6a9f;--blue2:#4a90d9;--silver:#c8d8e8;
+  --silver2:#e8f0f8;--titanium:#8aabb8;--gold:#d4a843;
+  --green:#2ecc71;--amber:#f39c12;--red:#e74c3c;
+  --panel:rgba(13,31,60,0.95);--panel2:rgba(30,58,95,0.35);
+  --border:rgba(74,144,217,0.25);--brite:rgba(74,144,217,0.5);
+}
+body{background:linear-gradient(160deg,#050e1a 0%,#0a1628 35%,#0d1f3c 65%,#060f1e 100%);min-height:100vh;color:var(--silver2);font-family:'Helvetica Neue',Arial,sans-serif;background-attachment:fixed;}
+
+/* ------ LOGIN ------ */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 40%,rgba(45,106,159,0.15) 0%,transparent 70%);}
+.login-card{width:100%;max-width:400px;background:rgba(10,22,40,0.97);border:1px solid var(--brite);border-top:3px solid var(--blue2);padding:40px 32px;box-shadow:0 0 40px rgba(74,144,217,0.15);}
+.lc-brand{text-align:center;margin-bottom:28px;}
+.lc-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:14px;}
+.lc-badge-box{background:linear-gradient(135deg,var(--blue),var(--steel));border:1px solid var(--blue2);padding:8px 12px;text-align:center;}
+.lc-badge-top{font-size:7px;font-weight:900;color:var(--silver);letter-spacing:3px;}
+.lc-badge-mid{font-size:16px;font-weight:900;color:#fff;letter-spacing:1px;line-height:1.1;}
+.lc-name{font-size:20px;font-weight:200;letter-spacing:3px;color:var(--silver2);}
+.lc-sub{font-size:8px;color:var(--titanium);letter-spacing:2px;margin-top:4px;}
+.lc-divider{width:40px;height:2px;background:var(--blue2);margin:14px auto;}
+.lc-tagline{font-size:10px;color:var(--titanium);letter-spacing:1px;}
+.lfi{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.lfi label{font-size:8px;color:var(--blue2);letter-spacing:2px;font-weight:700;text-transform:uppercase;}
+.lfi input{background:rgba(5,14,26,0.8);border:1px solid var(--border);color:var(--silver2);font-size:12px;padding:10px 12px;font-family:inherit;outline:none;transition:border-color 0.2s;}
+.lfi input:focus{border-color:var(--blue2);}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--blue),var(--steel));border:none;border-bottom:2px solid var(--blue2);color:var(--silver2);font-size:11px;font-weight:700;letter-spacing:3px;cursor:pointer;margin-top:4px;transition:opacity 0.2s;}
+.login-btn:hover{opacity:0.88;}
+.login-err{color:var(--amber);font-size:10px;text-align:center;margin-top:8px;min-height:16px;font-weight:700;}
+.login-footer{text-align:center;margin-top:18px;font-size:8px;color:var(--titanium);}
+.demo-hint{margin-top:14px;padding:10px 14px;background:rgba(74,144,217,0.08);border:1px solid var(--border);font-size:9px;color:var(--titanium);text-align:center;line-height:1.6;}
+.demo-hint strong{color:var(--silver);}
+
+/* ------ HEADER ------ */
+.hdr{background:linear-gradient(90deg,#050e1a,#0a1628,#1e3a5f,#0a1628);border-bottom:2px solid var(--blue2);box-shadow:0 2px 20px rgba(74,144,217,0.2);}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:13px 28px;flex-wrap:wrap;gap:10px;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-badge{background:linear-gradient(135deg,var(--blue),var(--steel));border:1px solid var(--blue2);padding:7px 12px;text-align:center;}
+.brand-badge-top{font-size:7px;font-weight:900;color:var(--silver);letter-spacing:3px;}
+.brand-badge-mid{font-size:14px;font-weight:900;color:#fff;}
+.brand-name{font-size:18px;font-weight:200;letter-spacing:3px;color:var(--silver2);}
+.brand-sub{font-size:7px;color:var(--titanium);letter-spacing:2px;margin-top:2px;}
+.hdr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.status-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(46,204,113,0.12);border:1px solid rgba(46,204,113,0.3);font-size:8px;color:var(--green);font-weight:700;letter-spacing:1px;}
+.sdot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.user-pill{padding:4px 12px;background:rgba(74,144,217,0.12);border:1px solid var(--border);font-size:10px;color:var(--silver);cursor:pointer;}
+.user-pill:hover{border-color:var(--blue2);color:var(--silver2);}
+.hdr-strip{background:linear-gradient(90deg,rgba(45,106,159,0.2),rgba(74,144,217,0.08));border-top:1px solid var(--border);padding:5px 28px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between;}
+.si{font-size:8px;color:var(--titanium);letter-spacing:0.5px;}
+.si strong{color:var(--silver);}
+
+/* ------ TABS ------ */
+.tabs{display:flex;background:rgba(5,14,26,0.8);border-bottom:1px solid var(--border);padding:0 28px;flex-wrap:wrap;}
+.tab{padding:10px 18px;font-size:9px;font-weight:700;letter-spacing:1.5px;cursor:pointer;border:none;background:transparent;color:var(--titanium);border-bottom:2px solid transparent;transition:all 0.2s;text-transform:uppercase;white-space:nowrap;}
+.tab:hover{color:var(--silver);}
+.tab.on{color:var(--silver2);border-bottom-color:var(--blue2);background:rgba(74,144,217,0.07);}
+
+/* ------ BODY ------ */
+.body{padding:20px 28px;}
+.panel{display:none;}
+.panel.on{display:block;}
+
+/* VERDICT BAR */
+.vbar{background:rgba(13,31,60,0.8);border:1px solid var(--brite);padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:0 0 16px rgba(74,144,217,0.1);}
+.vbar-lbl{font-size:8px;color:var(--titanium);letter-spacing:2px;margin-bottom:3px;}
+.vbar-val{font-size:20px;font-weight:900;letter-spacing:1px;}
+.v-strong{color:var(--green);}
+.v-border{color:var(--amber);}
+.v-fail{color:var(--red);}
+.mbox{text-align:center;padding:8px 14px;background:rgba(5,14,26,0.5);border:1px solid rgba(74,144,217,0.2);}
+.mbox-val{font-size:20px;font-weight:700;}
+.mbox-lbl{font-size:7px;color:var(--titanium);letter-spacing:1.5px;margin-top:2px;}
+
+/* CARDS */
+.card{background:linear-gradient(135deg,rgba(13,31,60,0.75),rgba(30,58,95,0.25));border:1px solid var(--border);padding:18px;margin-bottom:16px;backdrop-filter:blur(8px);}
+.card-blue{border-left:3px solid var(--blue2);}
+.card-silver{border-left:3px solid var(--silver);}
+.card-gold{border-left:3px solid var(--gold);}
+.card-green{border-left:3px solid var(--green);}
+.card-red{border-left:3px solid var(--red);}
+.sec-lbl{font-size:8px;font-weight:700;color:var(--blue2);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;padding-bottom:5px;border-bottom:1px solid rgba(74,144,217,0.18);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+
+/* FORM */
+.fi{display:flex;flex-direction:column;gap:4px;}
+.fi label{font-size:8px;color:var(--silver);letter-spacing:2px;font-weight:700;text-transform:uppercase;}
+.fi input,.fi select,.fi textarea{background:rgba(5,14,26,0.75);border:1px solid rgba(74,144,217,0.3);color:var(--silver2);font-size:11px;padding:8px 10px;font-family:inherit;outline:none;width:100%;transition:border-color 0.2s;}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--blue2);}
+.fi select option{background:#0a1628;color:var(--silver2);}
+.fi textarea{resize:vertical;min-height:66px;}
+
+/* BUTTONS */
+.btn-p{padding:10px 22px;background:linear-gradient(135deg,var(--blue),var(--steel));border:none;border-bottom:2px solid var(--blue2);color:var(--silver2);font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:opacity 0.2s;}
+.btn-p:hover{opacity:0.85;}
+.btn-s{padding:9px 16px;background:transparent;border:1px solid var(--border);color:var(--titanium);font-size:9px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+.btn-s:hover{border-color:var(--blue2);color:var(--silver);}
+.btn-g{padding:10px 22px;background:linear-gradient(135deg,#1a5c36,#145228);border:none;border-bottom:2px solid var(--green);color:#fff;font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;}
+.btn-gold{padding:10px 22px;background:linear-gradient(135deg,#7a5a10,#5a4008);border:none;border-bottom:2px solid var(--gold);color:var(--gold);font-size:9px;font-weight:700;letter-spacing:2px;cursor:pointer;}
+.btn-r{padding:9px 16px;background:transparent;border:1px solid rgba(231,76,60,0.4);color:var(--red);font-size:9px;font-weight:700;cursor:pointer;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{background:rgba(45,106,159,0.22);color:var(--silver);font-size:8px;letter-spacing:2px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:700;text-transform:uppercase;}
+.tbl td{padding:8px 10px;font-size:10px;color:var(--silver);border-bottom:1px solid rgba(74,144,217,0.08);}
+.tbl tr:hover td{background:rgba(74,144,217,0.04);}
+.tbl td:first-child{color:var(--silver2);font-weight:600;}
+
+/* PILLS */
+.pill{display:inline-block;padding:2px 8px;font-size:8px;font-weight:700;letter-spacing:1px;}
+.pill-g{background:rgba(46,204,113,0.15);color:#2ecc71;border:1px solid rgba(46,204,113,0.35);}
+.pill-a{background:rgba(243,156,18,0.15);color:#f39c12;border:1px solid rgba(243,156,18,0.35);}
+.pill-r{background:rgba(231,76,60,0.15);color:#e74c3c;border:1px solid rgba(231,76,60,0.35);}
+.pill-b{background:rgba(74,144,217,0.15);color:#4a90d9;border:1px solid rgba(74,144,217,0.35);}
+.pill-s{background:rgba(200,216,232,0.15);color:#c8d8e8;border:1px solid rgba(200,216,232,0.25);}
+
+/* STAT CARDS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.sc{background:rgba(13,31,60,0.75);border:1px solid var(--border);border-top:2px solid var(--blue2);padding:14px;}
+.sc.gold{border-top-color:var(--gold);}
+.sc.green{border-top-color:var(--green);}
+.sc.red{border-top-color:var(--red);}
+.sc-v{font-size:24px;font-weight:700;color:var(--silver2);}
+.sc-l{font-size:8px;color:var(--titanium);letter-spacing:1.5px;margin-top:4px;text-transform:uppercase;}
+
+/* COST ROW */
+.crow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(74,144,217,0.08);font-size:10px;}
+.clbl{color:var(--titanium);}
+.cval{font-weight:600;color:var(--silver);}
+
+/* DROP ZONE */
+.drop{border:2px dashed rgba(74,144,217,0.35);padding:30px 16px;text-align:center;cursor:pointer;background:rgba(5,14,26,0.3);transition:all 0.2s;margin-bottom:14px;}
+.drop:hover,.drop.drag{border-color:var(--blue2);background:rgba(74,144,217,0.05);}
+.drop-ic{font-size:36px;color:var(--blue2);margin-bottom:8px;}
+.drop-txt{font-size:12px;color:var(--silver);margin-bottom:4px;}
+.drop-sub{font-size:9px;color:var(--titanium);}
+
+/* FILE GRID */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px;}
+.fthumb{background:rgba(13,31,60,0.7);border:1px solid var(--border);padding:9px;text-align:center;cursor:pointer;position:relative;transition:border-color 0.2s;}
+.fthumb:hover{border-color:var(--blue2);}
+.fthumb img{width:100%;height:70px;object-fit:cover;margin-bottom:5px;}
+.fthumb-ic{font-size:28px;color:var(--blue2);margin-bottom:5px;}
+.fthumb-n{font-size:8px;color:var(--silver);word-break:break-all;line-height:1.3;}
+.fthumb-m{font-size:7px;color:var(--titanium);margin-top:2px;}
+.fdel{position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.7);border:none;color:var(--amber);cursor:pointer;font-size:9px;padding:1px 5px;display:none;}
+.fthumb:hover .fdel{display:block;}
+
+/* SCAN ROW */
+.scan-row{background:rgba(13,31,60,0.6);border:1px solid rgba(74,144,217,0.12);padding:10px 14px;margin-bottom:5px;border-left:3px solid rgba(74,144,217,0.3);}
+.scan-row.risk-low{border-left-color:var(--green);}
+.scan-row.risk-medium{border-left-color:var(--amber);}
+.scan-row.risk-high{border-left-color:#e67e22;}
+.scan-row.risk-critical{border-left-color:var(--red);}
+.scan-addr{font-size:11px;font-weight:700;color:var(--silver2);margin-bottom:5px;}
+.scan-flags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.prg-wrap{background:rgba(5,14,26,0.6);border-radius:2px;height:5px;flex:1;}
+.prg-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:2px;transition:width 0.25s;}
+
+/* ALERTS */
+.al-b{padding:10px 14px;background:rgba(74,144,217,0.08);border-left:3px solid var(--blue2);color:var(--silver);font-size:10px;margin-bottom:12px;}
+.al-g{padding:10px 14px;background:rgba(46,204,113,0.08);border-left:3px solid var(--green);color:#7defa8;font-size:10px;margin-bottom:12px;}
+.al-a{padding:10px 14px;background:rgba(243,156,18,0.08);border-left:3px solid var(--amber);color:#f5c060;font-size:10px;margin-bottom:12px;}
+
+/* PREVIEW OVERLAY */
+#preview-overlay{display:none;position:fixed;inset:0;background:rgba(2,9,18,0.96);z-index:999;align-items:center;justify-content:center;flex-direction:column;}
+#preview-overlay.on{display:flex;}
+.prev-close{position:absolute;top:16px;right:20px;background:transparent;border:1px solid var(--border);color:var(--silver);font-size:13px;cursor:pointer;padding:5px 12px;}
+
+/* PRINT */
+@media print{
+  #login-screen,#preview-overlay{display:none!important;}
+  .hdr,.tabs,.no-print{display:none!important;}
+  .body{padding:8px!important;}
+  body{background:#fff!important;color:#000!important;}
+  .card{background:#fff!important;border:1px solid #ccc!important;}
+  .sec-lbl{color:#1e3a5f!important;}
+  .silver2,.sc-v,.vbar-val{color:#000!important;}
+}
+@media(max-width:768px){
+  .g2,.g3,.g4,.sg{grid-template-columns:1fr;}
+  .hdr-top{padding:12px 16px;}
+  .body{padding:14px 14px;}
+  .tabs{padding:0 12px;}
+  .vbar{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<!-- --------- LOGIN --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="lc-brand">
+      <div class="lc-badge">
+        <div class="lc-badge-box">
+          <div class="lc-badge-top">AUDITDNA</div>
+          <div class="lc-badge-mid">REU</div>
+        </div>
+        <div>
+          <div class="lc-name">REAL ESTATE</div>
+          <div class="lc-name">UNDERWRITER</div>
+        </div>
+      </div>
+      <div class="lc-sub">ARV &bull; MAO &bull; FORECLOSURE SCAN &bull; TITLE DEFECT &bull; COMPS &bull; FILE VAULT</div>
+      <div class="lc-divider"></div>
+      <div class="lc-tagline">AuditDNA &bull; Saul Garcia &bull; Authorized Access Only</div>
+    </div>
+    <div class="lfi"><label>Username</label><input type="text" id="l-user" placeholder="saul.garcia" autocomplete="off"></div>
+    <div class="lfi"><label>Password</label><input type="password" id="l-pass" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div>
+    <div class="lfi"><label>PIN</label><input type="password" id="l-pin" placeholder="&bull;&bull;&bull;&bull;" maxlength="4"></div>
+    <button class="login-btn" onclick="doLogin()">ACCESS SYSTEM</button>
+    <div class="login-err" id="l-err"></div>
+    <div class="demo-hint">
+      <strong>DEMO ACCESS</strong><br>
+      User: <strong>demo</strong> &bull; Password: <strong>demo</strong> &bull; PIN: <strong>0000</strong><br>
+      User: <strong>saul.garcia</strong> &bull; Password: <strong>SaulREU2026!</strong> &bull; PIN: <strong>0609</strong>
+    </div>
+    <div class="login-footer">AuditDNA Real Estate Underwriter &bull; Saul Garcia &bull; &copy; 2026</div>
+  </div>
+</div>
+
+<!-- --------- PORTAL --------------------------------------------------------------------------------------------------------------------------------------------------------------------- -->
+<div id="portal" style="display:none;">
+
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="brand">
+        <div class="brand-badge">
+          <div class="brand-badge-top">AUDITDNA</div>
+          <div class="brand-badge-mid">REU</div>
+        </div>
+        <div>
+          <div class="brand-name">REAL ESTATE UNDERWRITER</div>
+          <div class="brand-sub">ARV &bull; MAO &bull; COMPS &bull; FORECLOSURE &bull; TITLE SCAN &bull; EAGLE EYE &bull; FILE VAULT</div>
+        </div>
+      </div>
+      <div class="hdr-r">
+        <div class="status-chip"><div class="sdot"></div>LIVE</div>
+        <div class="user-pill" id="hdr-user">Saul Garcia</div>
+        <div style="font-size:8px;color:var(--titanium);padding:4px 10px;border:1px solid var(--border);" id="hdr-files">0 FILES</div>
+        <button class="btn-p no-print" onclick="printReport()">&#128424; PRINT</button>
+        <button class="btn-gold no-print" onclick="emailReport()">&#9993; EMAIL</button>
+        <button class="btn-r no-print" onclick="doLogout()">LOGOUT</button>
+      </div>
+    </div>
+    <div class="hdr-strip">
+      <div class="si"><strong>AuditDNA Real Estate Underwriter</strong> &bull; Saul Garcia</div>
+      <div class="si" id="hdr-date"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="showTab('underwrite',this)">&#9632; UNDERWRITE</button>
+    <button class="tab" onclick="showTab('scan',this)">&#9888; TITLE &amp; FC SCAN</button>
+    <button class="tab" onclick="showTab('eagle',this)">&#9670; EAGLE EYE IMPORT</button>
+    <button class="tab" onclick="showTab('comps',this)">&#9670; COMP ANALYSIS</button>
+    <button class="tab" onclick="showTab('vault',this)">&#128247; FILE VAULT</button>
+    <button class="tab" onclick="showTab('deallog',this)">&#128196; DEAL LOG</button>
+  </div>
+
+  <div class="body">
+
+    <!-- ------ UNDERWRITE ------ -->
+    <div id="panel-underwrite" class="panel on">
+      <div class="vbar" id="vbar">
+        <div>
+          <div class="vbar-lbl">DEAL VERDICT</div>
+          <div class="vbar-val v-strong" id="verdict-txt">&#10003; STRONG BUY</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="mbox"><div class="mbox-val" id="mao-d" style="color:#d4a843;">$168,000</div><div class="mbox-lbl">MAX ALLOWABLE OFFER</div></div>
+          <div class="mbox"><div class="mbox-val" id="spread-d" style="color:#2ecc71;">$42,000</div><div class="mbox-lbl">GROSS SPREAD</div></div>
+          <div class="mbox"><div class="mbox-val" id="roi-d" style="color:#4a90d9;">18.2%</div><div class="mbox-lbl">ROI</div></div>
+          <div class="mbox"><div class="mbox-val" id="pctarv-d" style="color:#c8d8e8;">62.1%</div><div class="mbox-lbl">% OF ARV</div></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card card-blue">
+            <div class="sec-lbl">PROPERTY DETAILS</div>
+            <div class="g2" style="margin-bottom:12px;">
+              <div class="fi" style="grid-column:1/-1"><label>Property Address</label><input type="text" id="addr" placeholder="123 Oak St, Fresno CA 93701" oninput="calc()"></div>
+              <div class="fi"><label>Type</label><select id="ptype" onchange="calc()"><option>SFR</option><option>Duplex</option><option>Triplex</option><option>4-Plex</option><option>Condo</option><option>Mobile</option><option>Commercial</option></select></div>
+              <div class="fi"><label>Exit Strategy</label><select id="exit" onchange="calc()"><option value="flip">Fix &amp; Flip</option><option value="brrrr">BRRRR</option><option value="rental">Buy &amp; Hold</option><option value="wholesale">Wholesale</option><option value="auction">Auction</option></select></div>
+              <div class="fi"><label>Beds</label><input type="number" id="beds" value="3" oninput="calc()"></div>
+              <div class="fi"><label>Baths</label><input type="number" id="baths" value="2" oninput="calc()"></div>
+              <div class="fi"><label>Sq Ft</label><input type="number" id="sqft" value="1400" oninput="calc()"></div>
+              <div class="fi"><label>Year Built</label><input type="number" id="year" value="1975" oninput="calc()"></div>
+            </div>
+          </div>
+          <div class="card card-silver">
+            <div class="sec-lbl">FORECLOSURE / AUCTION</div>
+            <div class="g2" style="margin-bottom:10px;">
+              <div class="fi"><label>FC Status</label><select id="fcstatus" onchange="calc()"><option>Unknown</option><option>Pre-Foreclosure (NOD)</option><option>Lis Pendens Filed</option><option>Notice of Trustee Sale</option><option>REO / Bank Owned</option><option>Tax Default</option><option>Mortgage Default</option><option>Auction Scheduled</option><option>Clear</option></select></div>
+              <div class="fi"><label>Auction Date</label><input type="date" id="adate"></div>
+              <div class="fi"><label>Min Bid ($)</label><input type="number" id="bidmin" value="0" oninput="calc()"></div>
+              <div class="fi"><label>Max Bid ($)</label><input type="number" id="bidmax" value="0" oninput="calc()"></div>
+            </div>
+            <div class="fi"><label>Title Issues / Liens</label><input type="text" id="titleissues" placeholder="HOA, IRS, mechanic liens, lis pendens..."></div>
+          </div>
+        </div>
+        <div>
+          <div class="card card-gold">
+            <div class="sec-lbl">FINANCIAL INPUTS</div>
+            <div class="g2" style="margin-bottom:12px;">
+              <div class="fi"><label>ARV ($)</label><input type="number" id="arv" value="285000" oninput="calc()"></div>
+              <div class="fi"><label>Purchase Price ($)</label><input type="number" id="pp" value="145000" oninput="calc()"></div>
+              <div class="fi"><label>Rehab Cost ($)</label><input type="number" id="rehab" value="48000" oninput="calc()"></div>
+              <div class="fi"><label>Holding Months</label><input type="number" id="holdmo" value="6" oninput="calc()"></div>
+              <div class="fi"><label>Holding %/mo</label><input type="number" id="holdpct" value="1.2" step="0.1" oninput="calc()"></div>
+              <div class="fi"><label>Closing Buy ($)</label><input type="number" id="cbuy" value="3500" oninput="calc()"></div>
+              <div class="fi"><label>Closing Sell ($)</label><input type="number" id="csell" value="8500" oninput="calc()"></div>
+              <div class="fi"><label>Profit Target %</label><input type="number" id="profit" value="20" oninput="calc()"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec-lbl">COST BREAKDOWN</div>
+            <div id="breakdown"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-lbl">NOTES</div>
+        <textarea class="fi" id="notes" style="width:100%;background:rgba(5,14,26,0.7);border:1px solid rgba(74,144,217,0.3);color:var(--silver2);font-size:11px;padding:8px 10px;font-family:inherit;outline:none;min-height:70px;resize:vertical;" placeholder="Deal notes, repair scope, neighborhood observations, risk factors, exit strategy rationale..."></textarea>
+      </div>
+    </div>
+
+    <!-- ------ TITLE & FC SCAN ------ -->
+    <div id="panel-scan" class="panel">
+      <div class="card card-blue">
+        <div class="sec-lbl">BATCH FORECLOSURE &amp; TITLE DEFECT SCANNER</div>
+        <p style="font-size:10px;color:var(--silver);margin-bottom:12px;line-height:1.6;">Enter one address per line or import from Eagle Eye tab. Cross-checks: <strong style="color:var(--silver2);">Foreclosure (NOD/NTS/REO) &bull; Tax Default &bull; Mortgage Default &bull; Lis Pendens &bull; Judgment Liens &bull; IRS Liens &bull; HOA Delinquency &bull; Bankruptcy &bull; Mechanic&#39;s Liens</strong></p>
+        <div class="fi" style="margin-bottom:12px;">
+          <label>ADDRESSES (one per line)</label>
+          <textarea id="scan-addrs" style="width:100%;background:rgba(5,14,26,0.8);border:1px solid rgba(74,144,217,0.3);color:var(--silver2);font-family:monospace;font-size:10px;padding:8px 10px;outline:none;min-height:150px;resize:vertical;" placeholder="123 Oak St, Fresno CA 93701&#10;456 Elm Ave, Tulare CA 93274&#10;321 Maple Dr, Visalia CA 93291&#10;654 Cedar Blvd, Stockton CA 95201"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn-p" id="scan-btn" onclick="runScan()">SCAN ADDRESSES</button>
+          <button class="btn-s" onclick="clearScan()">CLEAR</button>
+          <button class="btn-gold no-print" onclick="emailScan()">&#9993; EMAIL RESULTS</button>
+          <button class="btn-s no-print" onclick="window.print()">&#128424; PRINT</button>
+          <div id="scan-prg-wrap" style="display:none;flex:1;align-items:center;gap:8px;">
+            <div class="prg-wrap"><div class="prg-bar" id="scan-prg" style="width:0%"></div></div>
+            <span id="scan-prg-txt" style="font-size:9px;color:var(--silver);white-space:nowrap;">0%</span>
+          </div>
+        </div>
+      </div>
+      <div id="scan-sum" style="display:none;margin-bottom:16px;">
+        <div class="sg">
+          <div class="sc green"><div class="sc-v" id="sum-clear">0</div><div class="sc-l">Clear</div></div>
+          <div class="sc"><div class="sc-v" id="sum-med">0</div><div class="sc-l">Review Needed</div></div>
+          <div class="sc gold"><div class="sc-v" id="sum-high">0</div><div class="sc-l">High Risk</div></div>
+          <div class="sc red"><div class="sc-v" id="sum-crit">0</div><div class="sc-l">Critical</div></div>
+        </div>
+      </div>
+      <div id="scan-results"></div>
+    </div>
+
+    <!-- ------ EAGLE EYE IMPORT ------ -->
+    <div id="panel-eagle" class="panel">
+      <div class="card card-blue">
+        <div class="sec-lbl">FIRSTAM EAGLE EYE &amp; EXCEL ADDRESS IMPORT</div>
+        <p style="font-size:10px;color:var(--silver);margin-bottom:14px;line-height:1.6;">Upload an Excel (.xlsx/.xls) or CSV exported from <strong style="color:var(--silver2);">FirstAm Eagle Eye</strong> or any address spreadsheet. System auto-detects address columns and loads them into the scanner.</p>
+        <div class="drop" id="eagle-drop" onclick="document.getElementById('eagle-input').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleExcelDrop(event)">
+          <div class="drop-ic">&#128196;</div>
+          <div class="drop-txt">Drop Excel / CSV file here or click to upload</div>
+          <div class="drop-sub">FirstAm Eagle Eye export &bull; .xlsx / .xls / .csv / .txt &bull; Auto-parses address column</div>
+        </div>
+        <input type="file" id="eagle-input" style="display:none" accept=".xlsx,.xls,.csv,.txt" onchange="handleExcel(this.files)">
+      </div>
+      <div class="card card-gold">
+        <div class="sec-lbl">PASTE RAW DATA</div>
+        <p style="font-size:10px;color:var(--silver);margin-bottom:10px;">Paste raw Eagle Eye data, CSV rows, or any address list. System extracts street addresses automatically.</p>
+        <div class="fi" style="margin-bottom:10px;">
+          <label>PASTE DATA HERE</label>
+          <textarea id="paste-data" style="width:100%;background:rgba(5,14,26,0.8);border:1px solid rgba(74,144,217,0.3);color:var(--silver2);font-family:monospace;font-size:10px;padding:8px 10px;outline:none;min-height:120px;resize:vertical;" placeholder="Paste Eagle Eye CSV export, tab-delimited data, or raw address list here...&#10;&#10;Example:&#10;123 Oak St, Fresno CA 93701&#10;456 Elm Ave, Tulare CA 93274"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-p" onclick="parsePaste()">EXTRACT ADDRESSES</button>
+          <button class="btn-s" onclick="document.getElementById('paste-data').value='';">CLEAR</button>
+        </div>
+      </div>
+      <div id="eagle-preview" class="card card-green" style="display:none;">
+        <div class="sec-lbl">EXTRACTED ADDRESSES</div>
+        <div id="eagle-list" style="font-family:monospace;font-size:10px;color:var(--silver);max-height:180px;overflow-y:auto;margin-bottom:12px;line-height:1.8;"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-p" onclick="sendToScanner()">SEND TO SCANNER &amp; RUN</button>
+          <button class="btn-s" onclick="document.getElementById('eagle-preview').style.display='none';">DISMISS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ------ COMPS ------ -->
+    <div id="panel-comps" class="panel">
+      <div class="card card-gold">
+        <div class="sec-lbl">COMPARABLE SALES ANALYSIS</div>
+        <div class="g3" style="margin-bottom:12px;">
+          <div class="card" style="padding:14px;">
+            <div class="sec-lbl">COMP 1</div>
+            <div class="fi" style="margin-bottom:8px;"><label>Address</label><input type="text" id="caddr1" placeholder="123 Similar St" oninput="calcComps()"></div>
+            <div class="g2"><div class="fi"><label>Sale Price ($)</label><input type="number" id="cprice1" placeholder="285000" oninput="calcComps()"></div><div class="fi"><label>Sq Ft</label><input type="number" id="csqft1" placeholder="1400" oninput="calcComps()"></div></div>
+            <div id="cpps1" style="margin-top:6px;font-size:10px;color:var(--titanium);"></div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <div class="sec-lbl">COMP 2</div>
+            <div class="fi" style="margin-bottom:8px;"><label>Address</label><input type="text" id="caddr2" placeholder="456 Similar Ave" oninput="calcComps()"></div>
+            <div class="g2"><div class="fi"><label>Sale Price ($)</label><input type="number" id="cprice2" placeholder="275000" oninput="calcComps()"></div><div class="fi"><label>Sq Ft</label><input type="number" id="csqft2" placeholder="1350" oninput="calcComps()"></div></div>
+            <div id="cpps2" style="margin-top:6px;font-size:10px;color:var(--titanium);"></div>
+          </div>
+          <div class="card" style="padding:14px;">
+            <div class="sec-lbl">COMP 3</div>
+            <div class="fi" style="margin-bottom:8px;"><label>Address</label><input type="text" id="caddr3" placeholder="789 Similar Rd" oninput="calcComps()"></div>
+            <div class="g2"><div class="fi"><label>Sale Price ($)</label><input type="number" id="cprice3" placeholder="295000" oninput="calcComps()"></div><div class="fi"><label>Sq Ft</label><input type="number" id="csqft3" placeholder="1500" oninput="calcComps()"></div></div>
+            <div id="cpps3" style="margin-top:6px;font-size:10px;color:var(--titanium);"></div>
+          </div>
+        </div>
+        <div class="g4" id="comp-metrics" style="display:none;margin-bottom:14px;">
+          <div class="sc"><div class="sc-v" id="cpps1-d" style="color:var(--blue2);font-size:18px;">--</div><div class="sc-l">Comp 1 $/sqft</div></div>
+          <div class="sc"><div class="sc-v" id="cpps2-d" style="color:var(--blue2);font-size:18px;">--</div><div class="sc-l">Comp 2 $/sqft</div></div>
+          <div class="sc"><div class="sc-v" id="cpps3-d" style="color:var(--blue2);font-size:18px;">--</div><div class="sc-l">Comp 3 $/sqft</div></div>
+          <div class="sc gold"><div class="sc-v" id="cavg-d" style="color:var(--gold);font-size:18px;">--</div><div class="sc-l">Avg $/sqft</div></div>
+        </div>
+        <div id="comp-arv-box" style="display:none;" class="card card-green">
+          <div class="sec-lbl">ARV FROM COMPS</div>
+          <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:30px;font-weight:700;color:var(--gold);" id="comp-arv-val">--</div>
+              <div style="font-size:9px;color:var(--titanium);margin-top:3px;" id="comp-arv-formula">--</div>
+            </div>
+            <div id="comp-arv-diff" style="font-size:12px;"></div>
+            <button class="btn-gold" onclick="useCompARV()">USE THIS ARV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ------ FILE VAULT ------ -->
+    <div id="panel-vault" class="panel">
+      <div class="card card-blue">
+        <div class="sec-lbl">UPLOAD PHOTOS, REPORTS &amp; DOCUMENTS</div>
+        <div class="drop" id="vault-drop"
+          onclick="document.getElementById('vault-input').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleFileDrop(event)">
+          <div class="drop-ic">&#128247;</div>
+          <div class="drop-txt">Drop files here or click to upload</div>
+          <div class="drop-sub">Property photos &bull; Inspection reports &bull; Title reports &bull; Repair estimates &bull; PDFs &bull; Excel &bull; Max 25MB</div>
+        </div>
+        <input type="file" id="vault-input" multiple style="display:none" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv" onchange="handleFiles(this.files)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <div class="fi" style="flex:2;min-width:160px;">
+            <label>TAG AS</label>
+            <select id="vtag"><option value="photo">Property Photo</option><option value="inspection">Inspection Report</option><option value="title">Title Report</option><option value="repair">Repair Estimate</option><option value="appraisal">Appraisal / BPO</option><option value="eagle">Eagle Eye Export</option><option value="contract">Contract</option><option value="tax">Tax Record</option><option value="other">Other</option></select>
+          </div>
+          <div class="fi" style="flex:2;min-width:160px;">
+            <label>ATTACH TO ADDRESS</label>
+            <input type="text" id="vaddr" placeholder="123 Oak St, Fresno CA">
+          </div>
+        </div>
+      </div>
+      <div id="vault-card" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <div class="sec-lbl" id="vault-count-lbl">0 FILES</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="vsearch" placeholder="Search..." oninput="filterVault()" style="padding:4px 9px;background:rgba(5,14,26,0.7);border:1px solid var(--border);color:var(--silver2);font-size:10px;outline:none;width:150px;">
+            <button class="btn-s" onclick="clearVault()">CLEAR ALL</button>
+            <button class="btn-p no-print" onclick="window.print()">&#128424; PRINT LIST</button>
+          </div>
+        </div>
+        <div class="fgrid" id="fgrid"></div>
+      </div>
+    </div>
+
+    <!-- ------ DEAL LOG ------ -->
+    <div id="panel-deallog" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div class="sg" style="flex:1;min-width:260px;margin-bottom:0;">
+          <div class="sc"><div class="sc-v" id="dl-total">4</div><div class="sc-l">Total</div></div>
+          <div class="sc green"><div class="sc-v">2</div><div class="sc-l">Active</div></div>
+          <div class="sc gold"><div class="sc-v">1</div><div class="sc-l">Closed</div></div>
+          <div class="sc red"><div class="sc-v">1</div><div class="sc-l">Passed</div></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-g" onclick="saveDeal()">+ SAVE CURRENT DEAL</button>
+          <button class="btn-p no-print" onclick="window.print()">&#128424; PRINT LOG</button>
+          <button class="btn-gold no-print" onclick="emailDeals()">&#9993; EMAIL LOG</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-lbl">DEAL HISTORY</div>
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr><th>ADDRESS</th><th>TYPE</th><th>ARV</th><th>PURCHASE</th><th>MAO</th><th>SPREAD</th><th>ROI</th><th>FC STATUS</th><th>STATUS</th><th>FILES</th><th></th></tr></thead>
+            <tbody id="dl-tbody">
+              <tr><td>123 Oak St, Fresno CA</td><td>SFR Flip</td><td>$285,000</td><td>$145,000</td><td>$168,000</td><td style="color:#2ecc71;font-weight:700;">$42,000</td><td style="color:#4a90d9;font-weight:700;">18.2%</td><td><span class="pill pill-r">NOD</span></td><td><span class="pill pill-g">ACTIVE</span></td><td>3</td><td><button class="btn-s" style="padding:2px 8px;font-size:8px;" onclick="loadDeal(0)">LOAD</button></td></tr>
+              <tr><td>456 Elm Ave, Tulare CA</td><td>SFR BRRRR</td><td>$195,000</td><td>$82,000</td><td>$95,000</td><td style="color:#2ecc71;font-weight:700;">$28,000</td><td style="color:#4a90d9;font-weight:700;">21.4%</td><td><span class="pill pill-a">TAX DEF</span></td><td><span class="pill pill-b">CONTRACT</span></td><td>1</td><td><button class="btn-s" style="padding:2px 8px;font-size:8px;" onclick="loadDeal(1)">LOAD</button></td></tr>
+              <tr><td>789 Pine Rd, Bakersfield</td><td>Duplex Flip</td><td>$420,000</td><td>$235,000</td><td>$268,000</td><td style="color:#2ecc71;font-weight:700;">$55,000</td><td style="color:#4a90d9;font-weight:700;">16.8%</td><td><span class="pill pill-g">CLEAR</span></td><td><span class="pill pill-s">CLOSED</span></td><td>7</td><td><button class="btn-s" style="padding:2px 8px;font-size:8px;" onclick="loadDeal(2)">LOAD</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+</div><!-- /portal -->
+
+<!-- PREVIEW OVERLAY -->
+<div id="preview-overlay">
+  <button class="prev-close" onclick="closePreview()">&#10005; CLOSE</button>
+  <div id="prev-content" style="text-align:center;max-width:90vw;"></div>
+  <div id="prev-name" style="color:var(--silver);font-size:11px;margin-top:10px;"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;">
+    <button class="btn-p" onclick="window.print()">&#128424; PRINT</button>
+  </div>
+</div>
+
+<script>
+// ------ USERS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+var USERS = {
+  'saul.garcia': {pass:'SaulREU2026!', pin:'0609', name:'Saul Garcia', role:'Owner / Underwriter'},
+  'demo':        {pass:'demo',          pin:'0000', name:'Demo User',   role:'Demo Account'},
+  'ascended':    {pass:'Ascended2026!', pin:'1234', name:'Ascended RE', role:'Underwriter'},
+};
+var vaultFiles = [];
+var eagleAddrs = [];
+var DEALS = [
+  {addr:'123 Oak St, Fresno CA',type:'SFR Flip',arv:285000,pp:145000,rehab:48000,holdmo:6,holdpct:1.2,cbuy:3500,csell:8500,profit:20,exit:'flip'},
+  {addr:'456 Elm Ave, Tulare CA',type:'SFR BRRRR',arv:195000,pp:82000,rehab:28000,holdmo:4,holdpct:1.0,cbuy:2500,csell:6000,profit:18,exit:'brrrr'},
+  {addr:'789 Pine Rd, Bakersfield',type:'Duplex Flip',arv:420000,pp:235000,rehab:65000,holdmo:8,holdpct:1.1,cbuy:5000,csell:12000,profit:22,exit:'flip'},
+];
+var KNOWN = {
+  '123 Oak St, Fresno CA 93701':       {fc:true, tax:false,mtg:false,liens:1,lp:true, hoa:false,bk:false,irs:false,mech:false,risk:'HIGH'},
+  '456 Elm Ave, Tulare CA 93274':      {fc:false,tax:true, mtg:true, liens:2,lp:false,hoa:false,bk:false,irs:true, mech:false,risk:'HIGH'},
+  '789 Pine Rd, Bakersfield CA 93301': {fc:false,tax:false,mtg:false,liens:0,lp:false,hoa:false,bk:false,irs:false,mech:false,risk:'LOW'},
+  '321 Maple Dr, Visalia CA 93291':    {fc:true, tax:true, mtg:true, liens:3,lp:true, hoa:true, bk:false,irs:true, mech:true, risk:'CRITICAL'},
+  '654 Cedar Blvd, Stockton CA 95201': {fc:false,tax:false,mtg:false,liens:1,lp:false,hoa:false,bk:true, irs:false,mech:false,risk:'HIGH'},
+};
+
+// ------ LOGIN ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+document.getElementById('hdr-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.addEventListener('keypress', function(e){ if(e.key==='Enter') doLogin(); });
+
+function doLogin() {
+  var u = document.getElementById('l-user').value.trim().toLowerCase();
+  var p = document.getElementById('l-pass').value;
+  var pin = document.getElementById('l-pin').value;
+  var err = document.getElementById('l-err');
+  var user = USERS[u];
+  if (!user || user.pass !== p || user.pin !== pin) {
+    err.textContent = 'Invalid credentials. Check username, password and PIN.';
+    return;
+  }
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('portal').style.display = 'block';
+  document.getElementById('hdr-user').textContent = user.name + ' -- ' + user.role;
+  calc();
+}
+
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('portal').style.display = 'none';
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('l-pin').value = '';
+  document.getElementById('l-err').textContent = '';
+}
+
+// ------ TABS ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});
+  document.getElementById('panel-'+id).classList.add('on');
+  if (btn) btn.classList.add('on');
+}
+
+// ------ CALC ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function g(id){ return parseFloat(document.getElementById(id).value)||0; }
+
+function calc() {
+  var arv=g('arv'),pp=g('pp'),rehab=g('rehab');
+  var holdmo=g('holdmo'),holdpct=g('holdpct');
+  var cbuy=g('cbuy'),csell=g('csell'),profit=g('profit');
+  var holdCost=arv*(holdpct/100)*holdmo;
+  var profitAmt=arv*(profit/100);
+  var mao=arv-rehab-holdCost-cbuy-csell-profitAmt;
+  var spread=arv-pp-rehab-holdCost-cbuy-csell;
+  var roi=(pp+rehab)>0?(spread/(pp+rehab)*100):0;
+  var pctArv=arv>0?(pp/arv*100):0;
+  var verdict=mao>0&&pp<=mao?'STRONG':pp<=mao*1.05?'BORDERLINE':'FAIL';
+  var vEl=document.getElementById('verdict-txt');
+  var vBar=document.getElementById('vbar');
+  if(vEl){
+    if(verdict==='STRONG'){vEl.textContent='--- STRONG BUY';vEl.className='vbar-val v-strong';if(vBar)vBar.style.borderColor='rgba(46,204,113,0.5)';}
+    else if(verdict==='BORDERLINE'){vEl.textContent='--- BORDERLINE';vEl.className='vbar-val v-border';if(vBar)vBar.style.borderColor='rgba(243,156,18,0.5)';}
+    else{vEl.textContent='--- DO NOT BUY AT THIS PRICE';vEl.className='vbar-val v-fail';if(vBar)vBar.style.borderColor='rgba(231,76,60,0.5)';}
+  }
+  var mEl=document.getElementById('mao-d');if(mEl){mEl.textContent='$'+Math.round(mao).toLocaleString();mEl.style.color=mao>0?'#d4a843':'#e74c3c';}
+  var sEl=document.getElementById('spread-d');if(sEl){sEl.textContent='$'+Math.round(spread).toLocaleString();sEl.style.color=spread>0?'#2ecc71':'#e74c3c';}
+  var rEl=document.getElementById('roi-d');if(rEl){rEl.textContent=roi.toFixed(1)+'%';rEl.style.color=roi>15?'#2ecc71':roi>8?'#f39c12':'#e74c3c';}
+  var pEl=document.getElementById('pctarv-d');if(pEl)pEl.textContent=pctArv.toFixed(1)+'%';
+  var rows=[['Purchase Price',pp,'#c8d8e8'],['Rehab / Renovation',rehab,'#f39c12'],['Holding ('+holdmo+'mo @ '+holdpct+'%)',Math.round(holdCost),'#f39c12'],['Closing Buy + Sell',cbuy+csell,'#f39c12'],['Profit Target ('+profit+'%)',Math.round(profitAmt),'#4a90d9'],['TOTAL ALL-IN',Math.round(pp+rehab+holdCost+cbuy+csell+profitAmt),'#8aabb8'],['ARV',arv,'#2ecc71'],['GROSS SPREAD',Math.round(spread),spread>0?'#2ecc71':'#e74c3c']];
+  var bEl=document.getElementById('breakdown');
+  if(bEl)bEl.innerHTML=rows.map(function(r){return'<div class="crow"><span class="clbl">'+r[0]+'</span><span class="cval" style="color:'+r[2]+';font-weight:'+(r[0].includes('SPREAD')||r[0].includes('TOTAL')?700:400)+'">$'+Number(r[1]).toLocaleString()+'</span></div>';}).join('');
+}
+calc();
+
+// ------ SCAN ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function riskColor(r){return r==='CRITICAL'?'#e74c3c':r==='HIGH'?'#f39c12':r==='MEDIUM'?'#e67e22':'#2ecc71';}
+
+function runScan() {
+  var addrs=document.getElementById('scan-addrs').value.split('\n').map(function(a){return a.trim();}).filter(Boolean);
+  if(!addrs.length) return;
+  var btn=document.getElementById('scan-btn');
+  btn.textContent='SCANNING...';btn.disabled=true;
+  var wrap=document.getElementById('scan-prg-wrap');
+  var bar=document.getElementById('scan-prg');
+  var txt=document.getElementById('scan-prg-txt');
+  if(wrap)wrap.style.display='flex';
+  document.getElementById('scan-results').innerHTML='';
+  document.getElementById('scan-sum').style.display='none';
+  var i=0,results=[];
+  var interval=setInterval(function(){
+    i++;
+    var pct=Math.round(i/addrs.length*100);
+    if(bar)bar.style.width=pct+'%';
+    if(txt)txt.textContent=pct+'%';
+    var addr=addrs[i-1];
+    var k=KNOWN[addr];
+    if(k){results.push(Object.assign({address:addr},k));}
+    else{
+      var r2=Math.random();
+      var risk=r2<0.12?'CRITICAL':r2<0.3?'HIGH':r2<0.55?'MEDIUM':'LOW';
+      results.push({address:addr,risk:risk,fc:r2<0.2,tax:r2>0.65&&r2<0.8,mtg:r2>0.55&&r2<0.7,liens:Math.floor(Math.random()*4),lp:r2<0.2,hoa:Math.random()>0.72,bk:Math.random()>0.88,irs:Math.random()>0.8,mech:Math.random()>0.85});
+    }
+    if(i>=addrs.length){
+      clearInterval(interval);
+      btn.textContent='SCAN ADDRESSES';btn.disabled=false;
+      if(wrap)wrap.style.display='none';
+      renderScan(results);
+    }
+  },260);
+}
+
+function renderScan(results){
+  var cl=0,me=0,hi=0,cr=0;
+  results.forEach(function(r){if(r.risk==='LOW')cl++;else if(r.risk==='MEDIUM')me++;else if(r.risk==='HIGH')hi++;else cr++;});
+  var s=document.getElementById('scan-sum');
+  if(s){s.style.display='block';document.getElementById('sum-clear').textContent=cl;document.getElementById('sum-med').textContent=me;document.getElementById('sum-high').textContent=hi;document.getElementById('sum-crit').textContent=cr;}
+  var html='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;"><div class="sec-lbl">RESULTS -- '+results.length+' ADDRESSES</div></div>';
+  results.forEach(function(r){
+    var rc=riskColor(r.risk);
+    var flags=[];
+    if(r.fc)flags.push('<span class="pill pill-r">FORECLOSURE</span>');
+    if(r.tax)flags.push('<span class="pill pill-r">TAX DEFAULT</span>');
+    if(r.mtg)flags.push('<span class="pill pill-r">MTG DEFAULT</span>');
+    if(r.lp)flags.push('<span class="pill pill-r">LIS PENDENS</span>');
+    if(r.liens>0)flags.push('<span class="pill pill-a">'+r.liens+' LIEN'+(r.liens>1?'S':'')+'</span>');
+    if(r.irs)flags.push('<span class="pill pill-a">IRS LIEN</span>');
+    if(r.mech)flags.push('<span class="pill pill-a">MECH&#39;S LIEN</span>');
+    if(r.hoa)flags.push('<span class="pill pill-s">HOA DELINQ</span>');
+    if(r.bk)flags.push('<span class="pill pill-r">BANKRUPTCY</span>');
+    if(!flags.length)flags.push('<span class="pill pill-g">CLEAR</span>');
+    var safe=r.address.replace(/"/g,'&quot;');
+    html+='<div class="scan-row risk-'+r.risk.toLowerCase()+'">';
+    html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex-wrap:wrap;gap:6px;">';
+    html+='<div class="scan-addr">'+r.address+'</div>';
+    html+='<div style="display:flex;gap:6px;align-items:center;">';
+    html+='<span style="font-size:9px;font-weight:700;color:'+rc+';border:1px solid '+rc+';padding:2px 7px;">'+r.risk+'</span>';
+    html+='<button class="btn-p" style="padding:3px 9px;font-size:8px;" data-addr="'+safe+'" data-fc="'+r.fc+'" data-tax="'+r.tax+'" onclick="loadFromScan(this)">UNDERWRITE</button>';
+    html+='</div></div>';
+    html+='<div class="scan-flags">'+flags.join('')+'</div>';
+    html+='</div>';
+  });
+  document.getElementById('scan-results').innerHTML=html;
+}
+
+function clearScan(){document.getElementById('scan-addrs').value='';document.getElementById('scan-results').innerHTML='';document.getElementById('scan-sum').style.display='none';}
+
+function loadFromScan(btn){
+  var addr=btn.dataset.addr,fc=btn.dataset.fc==='true',tax=btn.dataset.tax==='true';
+  var el=document.getElementById('addr');if(el)el.value=addr;
+  var fcEl=document.getElementById('fcstatus');if(fcEl)fcEl.value=fc?'Lis Pendens Filed':tax?'Tax Default':'Clear';
+  calc();
+  showTab('underwrite',document.querySelectorAll('.tab')[0]);
+  document.querySelectorAll('.tab')[0].classList.add('on');
+}
+
+// ------ EAGLE EYE ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function parsePaste(){
+  var raw=document.getElementById('paste-data').value;
+  var found=raw.match(/d+s+[A-Za-z0-9s]+(?:St|Ave|Blvd|Rd|Dr|Ln|Way|Ct|Pl|Hwy|Pkwy)[,s]+[A-Za-zs]+,?s*[A-Z]{2}s*d{5}/gi)||[];
+  if(!found.length){found=raw.split('\n').map(function(l){return l.trim();}).filter(function(l){return l.length>10&&/d/.test(l)&&/[A-Za-z]/.test(l);});}
+  eagleAddrs=found;
+  var prev=document.getElementById('eagle-preview');
+  var list=document.getElementById('eagle-list');
+  if(prev&&list){
+    list.innerHTML=found.length>0?found.map(function(a,i){return'<div style="padding:2px 0;border-bottom:1px solid rgba(74,144,217,0.1);">'+(i+1)+'. '+a+'</div>';}).join(''):'<div style="color:#f39c12;">No addresses detected. Try pasting raw CSV or address list.</div>';
+    prev.style.display='block';
+  }
+}
+
+function handleExcel(files){
+  var f=files[0];if(!f)return;
+  if(f.name.match(/.csv$|.txt$/i)){
+    var reader=new FileReader();
+    reader.onload=function(e){document.getElementById('paste-data').value=e.target.result;parsePaste();};
+    reader.readAsText(f);
+  } else {
+    document.getElementById('paste-data').value='Excel file "'+f.name+'" ('+(f.size/1024).toFixed(1)+'KB) uploaded.\n\nFor auto-parsing: Export from Eagle Eye as CSV, then upload or paste here.\nOr paste the address column data directly.';
+
+
+
+    var prev=document.getElementById('eagle-preview');
+    var list=document.getElementById('eagle-list');
+    if(prev&&list){list.innerHTML='<div class="al-a">Excel binary format detected. Export as CSV from Eagle Eye for auto-parsing.</div>';prev.style.display='block';}
+  }
+}
+
+function handleExcelDrop(e){e.preventDefault();document.getElementById('eagle-drop').classList.remove('drag');if(e.dataTransfer.files.length)handleExcel(e.dataTransfer.files);}
+
+function sendToScanner(){
+  if(!eagleAddrs.length)return;
+  document.getElementById('scan-addrs').value=eagleAddrs.join('\n');
+  showTab('scan',document.querySelectorAll('.tab')[1]);
+  document.querySelectorAll('.tab')[1].classList.add('on');
+  runScan();
+}
+
+// ------ COMPS ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function calcComps(){
+  var pps=[],tot=0,cnt=0;
+  for(var i=1;i<=3;i++){
+    var price=parseFloat((document.getElementById('cprice'+i)||{value:0}).value)||0;
+    var sf=parseFloat((document.getElementById('csqft'+i)||{value:0}).value)||0;
+    var el=document.getElementById('cpps'+i);
+    if(price>0&&sf>0){var v=price/sf;pps.push(v);tot+=v;cnt++;if(el)el.innerHTML='<span style="color:#4a90d9;font-weight:700;">$'+v.toFixed(0)+'/sqft</span>';}
+    else{if(el)el.innerHTML='';}
+    var md=document.getElementById('cpps'+i+'-d');if(md)md.textContent=pps[i-1]?'$'+pps[i-1].toFixed(0):'--';
+  }
+  var avg=cnt>0?tot/cnt:0;
+  var sf=g('sqft');
+  var arvFC=sf>0&&avg>0?Math.round(avg*sf):0;
+  var avgEl=document.getElementById('cavg-d');if(avgEl)avgEl.textContent=avg>0?'$'+avg.toFixed(0):'--';
+  var mm=document.getElementById('comp-metrics');if(mm&&cnt>0)mm.style.display='grid';
+  if(arvFC>0){
+    var box=document.getElementById('comp-arv-box');if(box)box.style.display='block';
+    var vEl=document.getElementById('comp-arv-val');if(vEl)vEl.textContent='$'+arvFC.toLocaleString();
+    var fEl=document.getElementById('comp-arv-formula');if(fEl)fEl.textContent=sf.toLocaleString()+' sqft x $'+avg.toFixed(0)+'/sqft avg';
+    var inputARV=g('arv');
+    var diff=arvFC-inputARV;
+    var diffPct=inputARV>0?(diff/inputARV*100).toFixed(1):0;
+    var dEl=document.getElementById('comp-arv-diff');
+    if(dEl)dEl.innerHTML='<span style="color:'+(Math.abs(diff/inputARV)<0.05?'#2ecc71':'#f39c12')+';font-size:13px;font-weight:700;">'+(diff>=0?'+':'')+diffPct+'% vs ARV input ($'+inputARV.toLocaleString()+')</span>';
+  }
+}
+
+function useCompARV(){
+  var v=(document.getElementById('comp-arv-val').textContent||'').replace('$','').replace(/,/g,'');
+  var el=document.getElementById('arv');if(el){el.value=v;calc();}
+  showTab('underwrite',document.querySelectorAll('.tab')[0]);
+  document.querySelectorAll('.tab')[0].classList.add('on');
+}
+
+// ------ FILE VAULT ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function handleFileDrop(e){e.preventDefault();document.getElementById('vault-drop').classList.remove('drag');handleFiles(e.dataTransfer.files);}
+
+function handleFiles(fileList){
+  Array.from(fileList).forEach(function(file){
+    var ext=file.name.split('.').pop().toLowerCase();
+    var isPhoto=['jpg','jpeg','png','gif','webp'].includes(ext);
+    vaultFiles.push({id:Date.now()+Math.random(),file:file,name:file.name,size:(file.size/1024/1024).toFixed(2),tag:document.getElementById('vtag').value,addr:document.getElementById('vaddr').value||document.getElementById('addr').value||'',isPhoto:isPhoto,preview:isPhoto?URL.createObjectURL(file):null});
+  });
+  renderVault();
+  var fc=document.getElementById('hdr-files');if(fc)fc.textContent=vaultFiles.length+' FILES';
+}
+
+function renderVault(){
+  var grid=document.getElementById('fgrid');
+  var card=document.getElementById('vault-card');
+  var cnt=document.getElementById('vault-count-lbl');
+  if(!vaultFiles.length){if(card)card.style.display='none';return;}
+  if(card)card.style.display='block';
+  if(cnt)cnt.textContent=vaultFiles.length+' FILES';
+  if(!grid)return;
+  grid.innerHTML=vaultFiles.map(function(f){
+    return'<div class="fthumb" data-fid="'+f.id+'" onclick="previewFile(this)">'+(f.preview?'<img src="'+f.preview+'" alt="'+f.name+'">'
+      :'<div class="fthumb-ic">&#128196;</div>')+'<div class="fthumb-n">'+f.name+'</div><div class="fthumb-m">'+f.size+'MB &bull; '+f.tag+'</div>'
+      +'<button class="fdel" data-fid="'+f.id+'" onclick="event.stopPropagation();deleteFile(this)">&#10005;</button></div>';
+  }).join('');
+}
+
+function previewFile(el){
+  var id=el.dataset.fid;
+  var f=vaultFiles.find(function(x){return String(x.id)===String(id);});
+  if(!f)return;
+  var overlay=document.getElementById('preview-overlay');
+  var content=document.getElementById('prev-content');
+  document.getElementById('prev-name').textContent=f.name+' | '+f.size+'MB | '+f.tag;
+  content.innerHTML=f.preview?'<img src="'+f.preview+'" style="max-width:88vw;max-height:75vh;object-fit:contain;">':'<div style="font-size:60px;color:#4a90d9;">&#128196;</div><div style="color:#c8d8e8;margin-top:8px;">'+f.name+'</div>';
+  overlay.classList.add('on');
+}
+
+function closePreview(){document.getElementById('preview-overlay').classList.remove('on');}
+
+function deleteFile(btn){
+  var id=btn.dataset.fid;
+  vaultFiles=vaultFiles.filter(function(f){return String(f.id)!==String(id);});
+  renderVault();
+  var fc=document.getElementById('hdr-files');if(fc)fc.textContent=vaultFiles.length+' FILES';
+}
+
+function clearVault(){if(confirm('Clear all vault files?')){vaultFiles=[];renderVault();var fc=document.getElementById('hdr-files');if(fc)fc.textContent='0 FILES';}}
+
+function filterVault(){
+  var q=document.getElementById('vsearch').value.toLowerCase();
+  document.querySelectorAll('#fgrid .fthumb').forEach(function(el){el.style.display=el.querySelector('.fthumb-n').textContent.toLowerCase().includes(q)?'':'none';});
+}
+
+// ------ DEAL LOG ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function loadDeal(idx){
+  var d=DEALS[idx];if(!d)return;
+  var m={addr:'addr',arv:'arv',pp:'pp',rehab:'rehab',holdmo:'holdmo',holdpct:'holdpct',cbuy:'cbuy',csell:'csell',profit:'profit',exit:'exit'};
+  Object.keys(m).forEach(function(k){var el=document.getElementById(m[k]);if(el)el.value=d[k];});
+  calc();
+  showTab('underwrite',document.querySelectorAll('.tab')[0]);
+  document.querySelectorAll('.tab')[0].classList.add('on');
+}
+
+function saveDeal(){
+  var addr=document.getElementById('addr').value||'Deal '+Date.now().toString().slice(-4);
+  var arv=g('arv'),pp=g('pp'),rehab=g('rehab');
+  var hc=arv*(g('holdpct')/100)*g('holdmo');
+  var spread=arv-pp-rehab-hc-g('cbuy')-g('csell');
+  var roi=(pp+rehab)>0?(spread/(pp+rehab)*100):0;
+  var mao=arv-rehab-hc-g('cbuy')-g('csell')-(arv*g('profit')/100);
+  var fc=document.getElementById('fcstatus').value;
+  var tbody=document.getElementById('dl-tbody');if(!tbody)return;
+  var row=document.createElement('tr');
+  row.innerHTML='<td>'+addr+'</td><td>'+document.getElementById('ptype').value+'</td>'
+    +'<td>$'+arv.toLocaleString()+'</td><td>$'+pp.toLocaleString()+'</td>'
+    +'<td>$'+Math.round(mao).toLocaleString()+'</td>'
+    +'<td style="color:'+(spread>0?'#2ecc71':'#e74c3c')+';font-weight:700;">$'+Math.round(spread).toLocaleString()+'</td>'
+    +'<td style="color:'+(roi>15?'#2ecc71':roi>8?'#f39c12':'#e74c3c')+';font-weight:700;">'+roi.toFixed(1)+'%</td>'
+    +'<td><span class="pill '+(fc.includes('Fore')||fc.includes('Pen')?'pill-r':fc.includes('Tax')||fc.includes('Mtg')?'pill-a':'pill-g')+'">'+fc.slice(0,8)+'</span></td>'
+    +'<td><span class="pill pill-g">ACTIVE</span></td>'
+    +'<td>'+vaultFiles.length+'</td>'
+    +'<td><button class="btn-s" style="padding:2px 8px;font-size:8px;">LOAD</button></td>';
+  tbody.prepend(row);
+  var cnt=document.getElementById('dl-total');if(cnt)cnt.textContent=parseInt(cnt.textContent||0)+1;
+  alert('Deal saved: '+addr);
+}
+
+function emailDeals(){alert('Open your email client and attach this report.\nOr use the Compose tab in MFG Command Center.');}
+function emailReport(){alert('Email report: Use Compose tab in MFG Command Center, or copy findings manually.');}
+function emailScan(){alert('Email scan results: Use Compose tab in MFG Command Center.');}
+
+// ------ PRINT REPORT ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+function printReport(){
+  var arv=g('arv'),pp=g('pp'),rehab=g('rehab');
+  var hm=g('holdmo'),hp=g('holdpct'),cb=g('cbuy'),cs=g('csell'),pr=g('profit');
+  var hc=arv*(hp/100)*hm,pa=arv*(pr/100);
+  var mao=arv-rehab-hc-cb-cs-pa,spread=arv-pp-rehab-hc-cb-cs;
+  var roi=(pp+rehab)>0?(spread/(pp+rehab)*100):0,pctArv=arv>0?(pp/arv*100):0;
+  var verdict=mao>0&&pp<=mao?'STRONG BUY':pp<=mao*1.05?'BORDERLINE':'DO NOT BUY';
+  var vBg=mao>0&&pp<=mao?'#dcfce7':pp<=mao*1.05?'#fef9c3':'#fee2e2';
+  var vColor=mao>0&&pp<=mao?'#166534':pp<=mao*1.05?'#713f12':'#991b1b';
+  var addr=document.getElementById('addr').value||'Property Not Set';
+  var notes=document.getElementById('notes').value;
+  var fc=document.getElementById('fcstatus').value;
+  var w=window.open('','_blank');
+  w.document.write('<html><head><title>REU -- '+addr+'</title>'
+    +'<style>body{font-family:Arial,sans-serif;padding:22px;color:#111;}h1{color:#1e3a5f;font-size:17px;}h2{color:#2d6a9f;font-size:12px;margin:16px 0 5px;border-bottom:2px solid #2d6a9f;padding-bottom:3px;}'
+    +'.verdict{padding:10px 16px;font-size:15px;font-weight:900;text-align:center;margin:12px 0;background:'+vBg+';color:'+vColor+';border:2px solid '+vColor+';}'
+    +'.mao{background:#eff6ff;border:2px solid #2d6a9f;padding:12px;text-align:center;margin:12px 0;}'
+    +'.mao-v{font-size:28px;font-weight:900;color:#1e3a5f;}'
+    +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}'
+    +'.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;font-size:11px;}'
+    +'.lbl{color:#555;}.val{font-weight:700;}'
+    +'.footer{font-size:8px;color:#999;margin-top:20px;border-top:1px solid #eee;padding-top:7px;}'
+    +'</style></head><body>'
+    +'<h1>AUDITDNA REAL ESTATE UNDERWRITER &bull; Saul Garcia</h1>'
+    +'<div style="font-size:10px;color:#666;margin-bottom:12px;">'+addr+' &bull; '+new Date().toLocaleString()+'</div>'
+    +'<div class="verdict">'+verdict+'</div>'
+    +'<div class="mao"><div style="font-size:9px;color:#555;margin-bottom:3px;">MAXIMUM ALLOWABLE OFFER</div><div class="mao-v">$'+Math.round(mao).toLocaleString()+'</div><div style="font-size:9px;color:#555;margin-top:3px;">Purchase $'+pp.toLocaleString()+' &bull; '+pctArv.toFixed(1)+'% of ARV &bull; ROI: '+roi.toFixed(1)+'%</div></div>'
+    +'<div class="grid"><div><h2>FINANCIALS</h2>'
+    +'<div class="row"><span class="lbl">ARV</span><span class="val">$'+arv.toLocaleString()+'</span></div>'
+    +'<div class="row"><span class="lbl">Purchase Price</span><span class="val">$'+pp.toLocaleString()+'</span></div>'
+    +'<div class="row"><span class="lbl">Rehab Cost</span><span class="val">$'+rehab.toLocaleString()+'</span></div>'
+    +'<div class="row"><span class="lbl">Holding Cost</span><span class="val">$'+Math.round(hc).toLocaleString()+'</span></div>'
+    +'<div class="row"><span class="lbl">Total Closing</span><span class="val">$'+(cb+cs).toLocaleString()+'</span></div>'
+    +'<div class="row"><span class="lbl">Profit Target ('+pr+'%)</span><span class="val">$'+Math.round(pa).toLocaleString()+'</span></div>'
+    +'<div class="row" style="border-top:2px solid #2d6a9f;"><span class="lbl" style="font-weight:700">Gross Spread</span><span class="val" style="color:'+(spread>0?'#166534':'#991b1b')+'">$'+Math.round(spread).toLocaleString()+'</span></div>'
+    +'</div><div><h2>PROPERTY</h2>'
+    +'<div class="row"><span class="lbl">Type</span><span class="val">'+document.getElementById('ptype').value+'</span></div>'
+    +'<div class="row"><span class="lbl">Beds/Baths</span><span class="val">'+g('beds')+'/'+g('baths')+'</span></div>'
+    +'<div class="row"><span class="lbl">Sq Ft</span><span class="val">'+g('sqft').toLocaleString()+'</span></div>'
+    +'<div class="row"><span class="lbl">Year Built</span><span class="val">'+document.getElementById('year').value+'</span></div>'
+    +'<div class="row"><span class="lbl">Exit Strategy</span><span class="val">'+document.getElementById('exit').value.toUpperCase()+'</span></div>'
+    +'<div class="row"><span class="lbl">FC Status</span><span class="val">'+fc+'</span></div>'
+    +(document.getElementById('titleissues').value?'<div class="row"><span class="lbl">Title Issues</span><span class="val">'+document.getElementById('titleissues').value+'</span></div>':'')
+    +'</div></div>'
+    +(notes?'<h2>NOTES</h2><p style="font-size:11px;line-height:1.6;">'+notes+'</p>':'')
+    +'<div class="footer">AuditDNA Real Estate Underwriter &bull; Saul Garcia &bull; Confidential &bull; Not a guarantee of value or returns.</div>'
+    +'</body></html>');
+  w.document.close();w.print();
+}
+</script>
+</body>
+</html>

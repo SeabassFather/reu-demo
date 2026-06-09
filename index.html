@@ -567,6 +567,7 @@ function doLogin() {
   }
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('portal').style.display = 'block';
+  loginPing(user.name, user.role, 'REU');
   document.getElementById('hdr-user').textContent = user.name + ' -- ' + user.role;
   calc();
 }
@@ -919,6 +920,18 @@ function printReport(){
     +'</body></html>');
   w.document.close();w.print();
 }
+
+function loginPing(user, role, portal) {
+  try {
+    fetch('https://auditdna-backend-1-production.up.railway.app/api/login-ping', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: user, role: role, portal: portal, ts: Date.now(),
+        ip: 'client-side' })
+    }).catch(function(){});
+  } catch(e) {}
+}
+
 </script>
 </body>
 </html>

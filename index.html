@@ -267,6 +267,7 @@ body{background:linear-gradient(160deg,#050e1a 0%,#0a1628 35%,#0d1f3c 65%,#060f1
     <button class="tab" onclick="showTab('comps',this)">&#9670; COMP ANALYSIS</button>
     <button class="tab" onclick="showTab('vault',this)">&#128247; FILE VAULT</button>
     <button class="tab" onclick="showTab('deallog',this)">&#128196; DEAL LOG</button>
+    <button class="tab" onclick="showTab('peaccounting',this)" style="color:#C9A55C;font-weight:800;">&#9632; PE ACCOUNTING</button>
   </div>
 
   <div class="body">
@@ -917,7 +918,539 @@ function printReport(){
     +'</div></div>'
     +(notes?'<h2>NOTES</h2><p style="font-size:11px;line-height:1.6;">'+notes+'</p>':'')
     +'<div class="footer">AuditDNA Real Estate Underwriter &bull; Saul Garcia &bull; Confidential &bull; Not a guarantee of value or returns.</div>'
-    +'</body></html>');
+    +'
+<!--                       PE ACCOUNTING / FUND ADMIN TAB                       -->
+<div id="panel-peaccounting" class="panel" style="display:none;padding:0;">
+<style>
+.pe-wrap{padding:16px;background:var(--bg,#020912);min-height:600px;}
+.pe-hdr{background:linear-gradient(135deg,#0f2940,#1e3a5f);border:1px solid rgba(74,143,212,0.4);padding:14px 18px;margin-bottom:14px;}
+.pe-hdr-title{font-size:15px;font-weight:900;color:#e2e8f0;letter-spacing:2px;}
+.pe-hdr-sub{font-size:9px;color:#64748b;letter-spacing:1.5px;margin-top:3px;}
+.pe-tabs{display:flex;gap:0;border-bottom:1px solid rgba(74,143,212,0.2);margin-bottom:14px;overflow-x:auto;}
+.pe-tab{padding:9px 16px;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:transparent;border-top:none;border-left:none;border-right:none;font-family:inherit;}
+.pe-tab.on{color:#4a8fd4;border-bottom-color:#4a8fd4;}
+.pe-tab:hover{color:#e2e8f0;}
+.pe-panel{display:none;}
+.pe-panel.on{display:block;}
+.pe-sec{font-size:9px;font-weight:800;letter-spacing:2px;color:#4a8fd4;border-bottom:1px solid rgba(74,143,212,0.2);padding-bottom:5px;margin-bottom:12px;text-transform:uppercase;}
+.pe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px;}
+.pe-card{background:#0d1117;border:1px solid rgba(74,143,212,0.15);padding:12px;}
+.pe-card-n{font-size:22px;font-weight:900;line-height:1;}
+.pe-card-l{font-size:8px;color:#64748b;letter-spacing:1.5px;margin-top:3px;text-transform:uppercase;}
+.pe-tbl-wrap{overflow-x:auto;}
+.pe-tbl{width:100%;border-collapse:collapse;font-size:9px;}
+.pe-tbl th{background:rgba(74,143,212,0.1);padding:6px 9px;font-size:8px;font-weight:700;letter-spacing:1.5px;color:#C9A55C;text-align:left;border-bottom:1px solid rgba(74,143,212,0.2);white-space:nowrap;}
+.pe-tbl td{padding:6px 9px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;color:#e2e8f0;}
+.pe-tbl tr:hover td{background:rgba(74,143,212,0.04);}
+.pe-badge{padding:2px 8px;font-size:8px;font-weight:700;letter-spacing:0.5px;}
+.pe-b-g{background:rgba(34,197,94,0.12);color:#22c55e;border:1px solid rgba(34,197,94,0.25);}
+.pe-b-a{background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);}
+.pe-b-r{background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2);}
+.pe-b-b{background:rgba(74,143,212,0.1);color:#4a8fd4;border:1px solid rgba(74,143,212,0.25);}
+.pe-form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:12px;}
+.pe-fld label{font-size:8px;font-weight:700;letter-spacing:1.5px;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;}
+.pe-fld input,.pe-fld select,.pe-fld textarea{width:100%;background:#0d1117;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;padding:7px 9px;font-size:9px;outline:none;font-family:inherit;}
+.pe-fld input:focus,.pe-fld select:focus{border-color:#4a8fd4;}
+.pe-btn{padding:8px 18px;font-size:9px;font-weight:800;letter-spacing:1.5px;border:none;cursor:pointer;transition:.2s;}
+.pe-btn-blue{background:#4a8fd4;color:#fff;}
+.pe-btn-gold{background:rgba(201,165,92,0.12);border:1px solid rgba(201,165,92,0.3);color:#C9A55C;}
+.pe-btn-ghost{background:transparent;border:1px solid rgba(74,143,212,0.3);color:#64748b;font-size:9px;font-weight:700;cursor:pointer;padding:6px 12px;}
+.pe-desc-box{background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:14px;}
+.pe-desc-box p{font-size:10px;color:#94a3b8;line-height:1.7;margin-bottom:8px;}
+.pe-checklist{list-style:none;padding:0;margin:0;}
+.pe-checklist li{font-size:9px;color:#e2e8f0;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:8px;}
+.pe-checklist li::before{content:"\2713";color:#22c55e;font-weight:900;font-size:10px;flex-shrink:0;}
+.pe-skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-bottom:12px;}
+.pe-skill{background:#0d1117;border:1px solid rgba(74,143,212,0.15);padding:8px 10px;font-size:9px;color:#e2e8f0;display:flex;align-items:center;gap:6px;}
+.pe-skill::before{content:"\25C6";color:#4a8fd4;font-size:8px;}
+.pe-timeline{display:flex;flex-direction:column;gap:0;}
+.pe-tl-item{display:grid;grid-template-columns:90px 1fr;gap:0;position:relative;}
+.pe-tl-dot{display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+.pe-tl-circle{width:10px;height:10px;border-radius:50%;background:#4a8fd4;flex-shrink:0;}
+.pe-tl-line{width:1px;flex:1;background:rgba(74,143,212,0.2);margin-top:2px;}
+.pe-tl-content{padding:4px 0 16px 12px;}
+.pe-tl-date{font-size:8px;color:#64748b;font-weight:700;letter-spacing:1px;}
+.pe-tl-text{font-size:9px;color:#e2e8f0;line-height:1.5;margin-top:2px;}
+</style>
+
+<div class="pe-wrap">
+  <!-- HEADER -->
+  <div class="pe-hdr">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div class="pe-hdr-title">&#9632; PRIVATE EQUITY FUND ACCOUNTING &amp; ADMINISTRATION</div>
+        <div class="pe-hdr-sub">REAL ESTATE &bull; LODGING &amp; HOSPITALITY &bull; MULTI-ENTITY FUND MANAGEMENT &bull; INVESTOR RELATIONS</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="pe-badge pe-b-b">REAL ESTATE / LODGING</span>
+        <span class="pe-badge pe-b-gold" style="background:rgba(201,165,92,0.1);color:#C9A55C;border:1px solid rgba(201,165,92,0.3);">FUND ADMIN</span>
+        <span class="pe-badge pe-b-g">MULTI-ENTITY</span>
+        <button class="pe-btn pe-btn-gold" onclick="window.print()" style="margin:0;">&#9113; PRINT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB-TABS -->
+  <div class="pe-tabs">
+    <button class="pe-tab on" onclick="peSub('overview',this)">OVERVIEW</button>
+    <button class="pe-tab" onclick="peSub('responsibilities',this)">RESPONSIBILITIES</button>
+    <button class="pe-tab" onclick="peSub('skills',this)">SKILLS &amp; SYSTEMS</button>
+    <button class="pe-tab" onclick="peSub('entities',this)">ENTITY TRACKER</button>
+    <button class="pe-tab" onclick="peSub('investors',this)">INVESTOR RELATIONS</button>
+    <button class="pe-tab" onclick="peSub('tasks',this)">TASK BOARD</button>
+    <button class="pe-tab" onclick="peSub('calendar',this)">REPORTING CALENDAR</button>
+    <button class="pe-tab" onclick="peSub('candidates',this)">CANDIDATES</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="pesub-overview" class="pe-panel on">
+    <div class="pe-grid">
+      <div class="pe-card"><div class="pe-card-n" style="color:#4a8fd4;" id="pe-entities-count">0</div><div class="pe-card-l">Entities Tracked</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#C9A55C;" id="pe-investors-count">0</div><div class="pe-card-l">Investors</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#22c55e;" id="pe-tasks-open">0</div><div class="pe-card-l">Open Tasks</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#f59e0b;" id="pe-tasks-due">0</div><div class="pe-card-l">Due This Week</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#ef4444;" id="pe-tasks-overdue">0</div><div class="pe-card-l">Overdue</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#a78bfa;" id="pe-candidates-count">0</div><div class="pe-card-l">Candidates</div></div>
+    </div>
+    <div class="pe-sec">POSITION SUMMARY</div>
+    <div class="pe-desc-box">
+      <p>A Private Equity group specializing in <strong style="color:#4a8fd4;">Real Estate / Lodging &amp; Hospitality</strong> and managing multiple entities is seeking an experienced accountant to perform day-to-day accounting functions and fund administration, including investor reporting and relations, financial statement reporting, fund accounting, construction project accounting, intercompany transactions, journal entries, bank reconciliations, weekly A/P, cost allocations, consolidations, electronic file maintenance, and related administrative duties.</p>
+      <p>Must be proficient in project accounting with thorough knowledge of various Accounting Systems, currently <strong style="color:#C9A55C;">QuickBooks</strong>. Includes preparing and reviewing financials, partnership accounting, working with third-party fund administrator, accurately posting transactions, capital accounts, account reconciling, receipts, ACH and check payments, creating vendors, generating custom reports, entity maintenance, 1099 reporting. Familiarity with fund accounting and administration is a plus.</p>
+      <p style="color:#4a8fd4;font-weight:700;font-size:9px;letter-spacing:1.5px;">INDUSTRY: Real Estate &bull; Lodging &bull; Hospitality &bull; Private Equity &bull; Fund Administration</p>
+    </div>
+    <div class="pe-sec">KEY FOCUS AREAS</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#4a8fd4;letter-spacing:1.5px;margin-bottom:8px;">ACCOUNTING FUNCTIONS</div>
+        <ul class="pe-checklist">
+          <li>Daily journal entries &amp; transaction posting</li>
+          <li>Bank reconciliations (all entities)</li>
+          <li>Weekly Accounts Payable (AP)</li>
+          <li>ACH &amp; check payment processing</li>
+          <li>Cost allocations &amp; intercompany transactions</li>
+          <li>Consolidations across multiple entities</li>
+          <li>Capital account maintenance</li>
+          <li>1099 reporting &amp; vendor management</li>
+        </ul>
+      </div>
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#C9A55C;letter-spacing:1.5px;margin-bottom:8px;">FUND ADMINISTRATION</div>
+        <ul class="pe-checklist">
+          <li>Investor reporting &amp; capital statements</li>
+          <li>Partnership accounting (LP/GP structures)</li>
+          <li>Third-party fund administrator liaison</li>
+          <li>Financial statement preparation &amp; review</li>
+          <li>Construction project accounting</li>
+          <li>Fund accounting &amp; NAV calculations</li>
+          <li>Custom report generation</li>
+          <li>Electronic file maintenance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPONSIBILITIES -->
+  <div id="pesub-responsibilities" class="pe-panel">
+    <div class="pe-sec">FULL JOB RESPONSIBILITIES</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#4a8fd4;letter-spacing:1.5px;margin-bottom:8px;">DAILY / WEEKLY</div>
+        <ul class="pe-checklist">
+          <li>Journal entries &amp; posting transactions</li>
+          <li>Bank reconciliations</li>
+          <li>Weekly A/P processing</li>
+          <li>ACH &amp; check payments</li>
+          <li>Receipt management</li>
+          <li>Vendor creation &amp; maintenance</li>
+          <li>Electronic file maintenance</li>
+        </ul>
+      </div>
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#C9A55C;letter-spacing:1.5px;margin-bottom:8px;">MONTHLY / QUARTERLY</div>
+        <ul class="pe-checklist">
+          <li>Financial statement prep &amp; review</li>
+          <li>Cost allocations</li>
+          <li>Intercompany transactions</li>
+          <li>Consolidations</li>
+          <li>Capital account reconciliation</li>
+          <li>Construction project accounting</li>
+          <li>Partnership accounting</li>
+          <li>Custom report generation</li>
+        </ul>
+      </div>
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#22c55e;letter-spacing:1.5px;margin-bottom:8px;">FUND ADMIN / ANNUAL</div>
+        <ul class="pe-checklist">
+          <li>Investor reporting &amp; relations</li>
+          <li>Capital statements to LPs</li>
+          <li>Third-party fund admin coordination</li>
+          <li>Fund accounting &amp; NAV</li>
+          <li>1099 reporting</li>
+          <li>Entity maintenance</li>
+          <li>Year-end financial statements</li>
+          <li>Audit support</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:12px;" class="pe-sec">NOTES SECTION</div>
+    <textarea id="pe-resp-notes" style="width:100%;min-height:100px;background:#0d1117;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;padding:10px;font-size:9px;font-family:inherit;resize:vertical;outline:none;" placeholder="Add notes about the position, requirements, candidates..."></textarea>
+    <button class="pe-btn pe-btn-blue" onclick="savePENote()">SAVE NOTES</button>
+    <span id="pe-note-status" style="font-size:9px;color:#22c55e;margin-left:10px;"></span>
+  </div>
+
+  <!-- SKILLS & SYSTEMS -->
+  <div id="pesub-skills" class="pe-panel">
+    <div class="pe-sec">REQUIRED SYSTEMS &amp; SOFTWARE</div>
+    <div class="pe-skill-grid">
+      <div class="pe-skill" style="border-color:rgba(201,165,92,0.3);color:#C9A55C;">QuickBooks (Primary)</div>
+      <div class="pe-skill">General Ledger Systems</div>
+      <div class="pe-skill">Fund Administration Software</div>
+      <div class="pe-skill">Excel / Google Sheets</div>
+      <div class="pe-skill">ACH / Wire Processing</div>
+      <div class="pe-skill">Document Management</div>
+      <div class="pe-skill">Partnership Accounting</div>
+      <div class="pe-skill">Project Accounting</div>
+      <div class="pe-skill">Consolidation Tools</div>
+      <div class="pe-skill">1099 / Tax Reporting</div>
+      <div class="pe-skill">Investor Portal</div>
+      <div class="pe-skill">Bank Reconciliation</div>
+    </div>
+    <div class="pe-sec">ACCOUNTING COMPETENCIES</div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>COMPETENCY</th><th>CATEGORY</th><th>LEVEL REQUIRED</th><th>NOTES</th></tr></thead>
+        <tbody>
+          <tr><td>Fund Accounting &amp; NAV</td><td>Fund Admin</td><td><span class="pe-badge pe-b-r">EXPERT</span></td><td>Core requirement</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Partnership / LP-GP Accounting</td><td>Fund Admin</td><td><span class="pe-badge pe-b-r">EXPERT</span></td><td>Multiple entities</td></tr>
+          <tr><td>QuickBooks</td><td>Software</td><td><span class="pe-badge pe-b-r">EXPERT</span></td><td>Current system</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Construction Project Accounting</td><td>Real Estate</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>RE/Hospitality focus</td></tr>
+          <tr><td>Consolidations</td><td>Reporting</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>Multi-entity</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Investor Reporting &amp; Relations</td><td>Fund Admin</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>LP capital statements</td></tr>
+          <tr><td>Intercompany Transactions</td><td>Accounting</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>Multiple entities</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Bank Reconciliations</td><td>Accounting</td><td><span class="pe-badge pe-b-g">STANDARD</span></td><td>All entities</td></tr>
+          <tr><td>1099 Reporting</td><td>Tax/Compliance</td><td><span class="pe-badge pe-b-g">STANDARD</span></td><td>Annual</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>A/P Processing</td><td>Accounting</td><td><span class="pe-badge pe-b-g">STANDARD</span></td><td>Weekly cycle</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ENTITY TRACKER -->
+  <div id="pesub-entities" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">ENTITY REGISTRY</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleEntityForm()">+ ADD ENTITY</button>
+      <button class="pe-btn-ghost" onclick="peExport('entities')">EXPORT CSV</button>
+    </div>
+    <div id="pe-entity-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Entity Name *</label><input id="pe-e-name" placeholder="ABC Partners LP..."></div>
+        <div class="pe-fld"><label>Entity Type</label><select id="pe-e-type"><option>LP (Limited Partnership)</option><option>LLC</option><option>GP (General Partner)</option><option>REIT</option><option>JV (Joint Venture)</option><option>Trust</option><option>Corporation</option></select></div>
+        <div class="pe-fld"><label>Asset Class</label><select id="pe-e-class"><option>Real Estate</option><option>Lodging / Hotel</option><option>Hospitality</option><option>Mixed Use</option><option>Construction</option><option>Retail</option><option>Industrial</option></select></div>
+        <div class="pe-fld"><label>QuickBooks Company File</label><input id="pe-e-qb" placeholder="CompanyName.QBW..."></div>
+        <div class="pe-fld"><label>Fiscal Year End</label><select id="pe-e-fy"><option>December 31</option><option>March 31</option><option>June 30</option><option>September 30</option></select></div>
+        <div class="pe-fld"><label>Status</label><select id="pe-e-status"><option>Active</option><option>Winding Down</option><option>Closed</option></select></div>
+        <div class="pe-fld"><label>EIN</label><input id="pe-e-ein" placeholder="XX-XXXXXXX"></div>
+        <div class="pe-fld"><label>Notes</label><input id="pe-e-notes" placeholder="Notes..."></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddEntity()">SAVE ENTITY</button>
+      <button class="pe-btn-ghost" onclick="peToggleEntityForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>#</th><th>ENTITY NAME</th><th>TYPE</th><th>ASSET CLASS</th><th>QB FILE</th><th>FYE</th><th>EIN</th><th>STATUS</th><th>NOTES</th><th></th></tr></thead>
+        <tbody id="pe-entity-tbody"><tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No entities added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- INVESTOR RELATIONS -->
+  <div id="pesub-investors" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">INVESTOR REGISTRY</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleInvForm()">+ ADD INVESTOR</button>
+      <button class="pe-btn-ghost" onclick="peExport('investors')">EXPORT CSV</button>
+    </div>
+    <div id="pe-inv-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Investor Name *</label><input id="pe-i-name" placeholder="Full name or entity..."></div>
+        <div class="pe-fld"><label>Type</label><select id="pe-i-type"><option>LP (Limited Partner)</option><option>GP (General Partner)</option><option>Preferred Equity</option><option>Common Equity</option><option>Debt / Mezzanine</option></select></div>
+        <div class="pe-fld"><label>Capital Committed ($)</label><input id="pe-i-committed" type="number" placeholder="0"></div>
+        <div class="pe-fld"><label>Capital Called ($)</label><input id="pe-i-called" type="number" placeholder="0"></div>
+        <div class="pe-fld"><label>Entity</label><input id="pe-i-entity" placeholder="Which fund/entity..."></div>
+        <div class="pe-fld"><label>Email</label><input id="pe-i-email" placeholder="investor@..."></div>
+        <div class="pe-fld"><label>Phone</label><input id="pe-i-phone" placeholder="..."></div>
+        <div class="pe-fld"><label>Reporting Frequency</label><select id="pe-i-freq"><option>Quarterly</option><option>Monthly</option><option>Annual</option><option>On-demand</option></select></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddInvestor()">SAVE INVESTOR</button>
+      <button class="pe-btn-ghost" onclick="peToggleInvForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>#</th><th>INVESTOR</th><th>TYPE</th><th>COMMITTED</th><th>CALLED</th><th>UNCALLED</th><th>ENTITY</th><th>REPORTING</th><th>LAST REPORT</th><th></th></tr></thead>
+        <tbody id="pe-inv-tbody"><tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No investors added yet.</td></tr></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;background:#0d1117;border:1px solid rgba(201,165,92,0.2);padding:12px;">
+      <div style="font-size:9px;font-weight:800;color:#C9A55C;letter-spacing:1.5px;margin-bottom:8px;">CAPITAL SUMMARY</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">
+        <div style="text-align:center;padding:10px;background:rgba(74,143,212,0.06);border:1px solid rgba(74,143,212,0.15);"><div style="font-size:18px;font-weight:900;color:#4a8fd4;" id="pe-cap-committed">$0</div><div style="font-size:8px;color:#64748b;">Total Committed</div></div>
+        <div style="text-align:center;padding:10px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);"><div style="font-size:18px;font-weight:900;color:#22c55e;" id="pe-cap-called">$0</div><div style="font-size:8px;color:#64748b;">Total Called</div></div>
+        <div style="text-align:center;padding:10px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);"><div style="font-size:18px;font-weight:900;color:#f59e0b;" id="pe-cap-uncalled">$0</div><div style="font-size:8px;color:#64748b;">Uncalled Capital</div></div>
+        <div style="text-align:center;padding:10px;background:rgba(201,165,92,0.06);border:1px solid rgba(201,165,92,0.15);"><div style="font-size:18px;font-weight:900;color:#C9A55C;" id="pe-cap-investors">0</div><div style="font-size:8px;color:#64748b;">Investors</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK BOARD -->
+  <div id="pesub-tasks" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">ACCOUNTING TASK BOARD</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleTaskForm()">+ ADD TASK</button>
+      <button class="pe-btn-ghost" onclick="peExport('tasks')">EXPORT CSV</button>
+    </div>
+    <div id="pe-task-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Task *</label><input id="pe-t-name" placeholder="Task description..."></div>
+        <div class="pe-fld"><label>Category</label><select id="pe-t-cat">
+          <option>Journal Entries</option><option>Bank Reconciliation</option><option>Accounts Payable</option>
+          <option>Financial Statements</option><option>Investor Reporting</option><option>Fund Admin</option>
+          <option>Construction Accounting</option><option>Consolidations</option><option>Tax / 1099</option>
+          <option>Entity Maintenance</option><option>Intercompany</option><option>Other</option>
+        </select></div>
+        <div class="pe-fld"><label>Entity</label><input id="pe-t-entity" placeholder="Which entity..."></div>
+        <div class="pe-fld"><label>Assigned To</label><input id="pe-t-assign" placeholder="Name..."></div>
+        <div class="pe-fld"><label>Due Date</label><input type="date" id="pe-t-due"></div>
+        <div class="pe-fld"><label>Priority</label><select id="pe-t-pri"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        <div class="pe-fld"><label>Frequency</label><select id="pe-t-freq"><option>One-time</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+        <div class="pe-fld"><label>Notes</label><input id="pe-t-notes" placeholder="Notes..."></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddTask()">SAVE TASK</button>
+      <button class="pe-btn-ghost" onclick="peToggleTaskForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>TASK</th><th>CATEGORY</th><th>ENTITY</th><th>ASSIGNED</th><th>DUE</th><th>PRIORITY</th><th>FREQ</th><th>STATUS</th><th></th></tr></thead>
+        <tbody id="pe-task-tbody"><tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">No tasks yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REPORTING CALENDAR -->
+  <div id="pesub-calendar" class="pe-panel">
+    <div class="pe-sec">FUND REPORTING CALENDAR</div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>REPORT / DELIVERABLE</th><th>FREQUENCY</th><th>AUDIENCE</th><th>DUE</th><th>SYSTEM</th><th>STATUS</th></tr></thead>
+        <tbody id="pe-cal-tbody">
+          <tr><td style="font-weight:600;">Monthly Financial Statements</td><td>Monthly</td><td>Management / Fund Admin</td><td>15th of following month</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">LP Capital Statements</td><td>Quarterly</td><td>Limited Partners</td><td>45 days after quarter end</td><td>Fund Admin System</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr><td style="font-weight:600;">Quarterly Investor Report</td><td>Quarterly</td><td>All Investors</td><td>30 days after quarter end</td><td>Investor Portal</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">Bank Reconciliations</td><td>Monthly</td><td>Internal</td><td>10th of following month</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr><td style="font-weight:600;">Weekly A/P Run</td><td>Weekly</td><td>Internal / Vendors</td><td>Every Friday</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">Construction Cost Reports</td><td>Monthly</td><td>Management / Lenders</td><td>10th of following month</td><td>QuickBooks / Project</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr><td style="font-weight:600;">Consolidated Financials</td><td>Quarterly</td><td>Fund Management</td><td>45 days after quarter end</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">Annual Audit Package</td><td>Annual</td><td>Auditors / LPs</td><td>90 days after year end</td><td>All Systems</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+          <tr><td style="font-weight:600;">1099 Reporting</td><td>Annual</td><td>IRS / Vendors</td><td>January 31</td><td>QuickBooks</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">K-1 Preparation</td><td>Annual</td><td>Partners / LPs</td><td>March 15</td><td>Tax Software</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+          <tr><td style="font-weight:600;">Year-End Close</td><td>Annual</td><td>All Entities</td><td>January 31</td><td>QuickBooks</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="pe-btn pe-btn-gold" onclick="peAddCalItem()">+ ADD CUSTOM REPORTING ITEM</button>
+    </div>
+  </div>
+
+  <!-- CANDIDATES -->
+  <div id="pesub-candidates" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">CANDIDATE TRACKER</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleCandForm()">+ ADD CANDIDATE</button>
+      <button class="pe-btn-ghost" onclick="peExport('candidates')">EXPORT CSV</button>
+    </div>
+    <div id="pe-cand-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Candidate Name *</label><input id="pe-c-name" placeholder="Full name..."></div>
+        <div class="pe-fld"><label>Email</label><input id="pe-c-email" placeholder="email@..."></div>
+        <div class="pe-fld"><label>Phone</label><input id="pe-c-phone" placeholder="..."></div>
+        <div class="pe-fld"><label>Years Experience</label><input id="pe-c-yrs" type="number" placeholder="0"></div>
+        <div class="pe-fld"><label>QuickBooks Proficiency</label><select id="pe-c-qb"><option>Expert</option><option>Proficient</option><option>Familiar</option><option>None</option></select></div>
+        <div class="pe-fld"><label>Fund Accounting Exp</label><select id="pe-c-fund"><option>Yes - Fund Accounting</option><option>Yes - Fund Admin</option><option>Familiar</option><option>No</option></select></div>
+        <div class="pe-fld"><label>RE / Hospitality Exp</label><select id="pe-c-re"><option>Yes</option><option>Some</option><option>No</option></select></div>
+        <div class="pe-fld"><label>Status</label><select id="pe-c-status"><option>New</option><option>Screening</option><option>Interview</option><option>Assessment</option><option>Offer</option><option>Hired</option><option>Declined</option></select></div>
+        <div class="pe-fld"><label>Source</label><select id="pe-c-src"><option>LinkedIn</option><option>Indeed</option><option>Referral</option><option>Agency</option><option>Direct</option></select></div>
+        <div class="pe-fld" style="grid-column:1/-1;"><label>Notes</label><textarea id="pe-c-notes" style="width:100%;background:#0a0e1a;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;padding:7px;font-size:9px;font-family:inherit;height:50px;resize:none;outline:none;" placeholder="Interview notes, skills, availability..."></textarea></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddCandidate()">SAVE CANDIDATE</button>
+      <button class="pe-btn-ghost" onclick="peToggleCandForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>CANDIDATE</th><th>EMAIL</th><th>YRS EXP</th><th>QB</th><th>FUND EXP</th><th>RE/HOSP</th><th>SOURCE</th><th>STATUS</th><th>NOTES</th><th></th></tr></thead>
+        <tbody id="pe-cand-tbody"><tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No candidates added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end pe-wrap -->
+
+<script>
+(function(){
+var peData = JSON.parse(localStorage.getItem('pe_data')||'{"entities":[],"investors":[],"tasks":[],"candidates":[]}');
+
+function peSave(){ localStorage.setItem('pe_data', JSON.stringify(peData)); peRefreshStats(); }
+
+function peRefreshStats(){
+  var today = new Date().toISOString().slice(0,10);
+  var open = peData.tasks.filter(function(t){return t.status!=='Done';});
+  var due = open.filter(function(t){return t.due && t.due >= today && t.due <= new Date(Date.now()+7*86400000).toISOString().slice(0,10);});
+  var od = open.filter(function(t){return t.due && t.due < today;});
+  document.getElementById('pe-entities-count').textContent = peData.entities.length;
+  document.getElementById('pe-investors-count').textContent = peData.investors.length;
+  document.getElementById('pe-tasks-open').textContent = open.length;
+  document.getElementById('pe-tasks-due').textContent = due.length;
+  document.getElementById('pe-tasks-overdue').textContent = od.length;
+  document.getElementById('pe-candidates-count').textContent = peData.candidates.length;
+  // Capital summary
+  var tc=0,cc=0;
+  peData.investors.forEach(function(i){tc+=parseFloat(i.committed)||0;cc+=parseFloat(i.called)||0;});
+  document.getElementById('pe-cap-committed').textContent='$'+tc.toLocaleString();
+  document.getElementById('pe-cap-called').textContent='$'+cc.toLocaleString();
+  document.getElementById('pe-cap-uncalled').textContent='$'+(tc-cc).toLocaleString();
+  document.getElementById('pe-cap-investors').textContent=peData.investors.length;
+}
+
+window.peSub = function(id, btn){
+  document.querySelectorAll('.pe-panel').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.pe-tab').forEach(function(t){t.classList.remove('on');});
+  document.getElementById('pesub-'+id).classList.add('on');
+  if(btn) btn.classList.add('on');
+};
+
+window.peToggleEntityForm=function(){var f=document.getElementById('pe-entity-form');f.style.display=f.style.display==='none'?'block':'none';};
+window.peToggleInvForm=function(){var f=document.getElementById('pe-inv-form');f.style.display=f.style.display==='none'?'block':'none';};
+window.peToggleTaskForm=function(){var f=document.getElementById('pe-task-form');f.style.display=f.style.display==='none'?'block':'none';};
+window.peToggleCandForm=function(){var f=document.getElementById('pe-cand-form');f.style.display=f.style.display==='none'?'block':'none';};
+
+window.peAddEntity=function(){
+  var n=document.getElementById('pe-e-name').value.trim();
+  if(!n){alert('Entity name required.');return;}
+  peData.entities.push({id:Date.now(),name:n,type:document.getElementById('pe-e-type').value,
+    cls:document.getElementById('pe-e-class').value,qb:document.getElementById('pe-e-qb').value,
+    fy:document.getElementById('pe-e-fy').value,status:document.getElementById('pe-e-status').value,
+    ein:document.getElementById('pe-e-ein').value,notes:document.getElementById('pe-e-notes').value});
+  peSave(); peRenderEntities(); peToggleEntityForm();
+};
+function peRenderEntities(){
+  var tb=document.getElementById('pe-entity-tbody');
+  if(!peData.entities.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No entities added yet.</td></tr>';return;}
+  tb.innerHTML=peData.entities.map(function(e,i){
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+'"><td style="color:#64748b;font-size:8px;">'+(i+1)+'</td><td style="font-weight:600;color:#e2e8f0;">'+e.name+'</td><td>'+e.type+'</td><td>'+e.cls+'</td><td style="color:#4a8fd4;font-size:8px;font-family:monospace;">'+e.qb+'</td><td>'+e.fy+'</td><td style="font-family:monospace;font-size:8px;">'+e.ein+'</td><td><span class="pe-badge '+(e.status==='Active'?'pe-b-g':'pe-b-r')+'">'+e.status+'</span></td><td style="color:#64748b;font-size:8px;">'+e.notes+'</td><td><button onclick="peDelEntity('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peDelEntity=function(i){if(confirm('Delete?')){peData.entities.splice(i,1);peSave();peRenderEntities();}};
+
+window.peAddInvestor=function(){
+  var n=document.getElementById('pe-i-name').value.trim();
+  if(!n){alert('Investor name required.');return;}
+  peData.investors.push({id:Date.now(),name:n,type:document.getElementById('pe-i-type').value,
+    committed:document.getElementById('pe-i-called').value,called:document.getElementById('pe-i-called').value,
+    entity:document.getElementById('pe-i-entity').value,email:document.getElementById('pe-i-email').value,
+    phone:document.getElementById('pe-i-phone').value,freq:document.getElementById('pe-i-freq').value,
+    lastReport:'--'});
+  peSave(); peRenderInvestors(); peToggleInvForm();
+};
+function peRenderInvestors(){
+  var tb=document.getElementById('pe-inv-tbody');
+  if(!peData.investors.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No investors yet.</td></tr>';return;}
+  tb.innerHTML=peData.investors.map(function(inv,i){
+    var com=parseFloat(inv.committed)||0,cal=parseFloat(inv.called)||0,unc=com-cal;
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+'"><td style="color:#64748b;">'+(i+1)+'</td><td style="font-weight:600;color:#e2e8f0;">'+inv.name+'</td><td>'+inv.type+'</td><td style="color:#4a8fd4;">$'+com.toLocaleString()+'</td><td style="color:#22c55e;">$'+cal.toLocaleString()+'</td><td style="color:#f59e0b;">$'+unc.toLocaleString()+'</td><td>'+inv.entity+'</td><td>'+inv.freq+'</td><td style="color:#64748b;">'+inv.lastReport+'</td><td><button onclick="peDelInvestor('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peDelInvestor=function(i){if(confirm('Delete?')){peData.investors.splice(i,1);peSave();peRenderInvestors();}};
+
+window.peAddTask=function(){
+  var n=document.getElementById('pe-t-name').value.trim();
+  if(!n){alert('Task required.');return;}
+  peData.tasks.push({id:Date.now(),name:n,cat:document.getElementById('pe-t-cat').value,
+    entity:document.getElementById('pe-t-entity').value,assign:document.getElementById('pe-t-assign').value,
+    due:document.getElementById('pe-t-due').value,pri:document.getElementById('pe-t-pri').value,
+    freq:document.getElementById('pe-t-freq').value,notes:document.getElementById('pe-t-notes').value,status:'Open'});
+  peSave(); peRenderTasks(); peToggleTaskForm();
+};
+function peRenderTasks(){
+  var tb=document.getElementById('pe-task-tbody');
+  var today=new Date().toISOString().slice(0,10);
+  if(!peData.tasks.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">No tasks yet.</td></tr>';return;}
+  tb.innerHTML=peData.tasks.map(function(t,i){
+    var od=t.due&&t.due<today&&t.status!=='Done';
+    var pri=t.pri==='High'?'pe-b-r':t.pri==='Medium'?'pe-b-a':'pe-b-g';
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+(od?'border-left:2px solid #ef4444;':'')+'"><td style="font-weight:600;color:#e2e8f0;">'+t.name+'</td><td><span class="pe-badge pe-b-b" style="font-size:7px;">'+t.cat+'</span></td><td style="color:#64748b;">'+t.entity+'</td><td>'+t.assign+'</td><td style="color:'+(od?'#ef4444':'#f59e0b')+';">'+t.due+'</td><td><span class="pe-badge '+pri+'">'+t.pri+'</span></td><td style="color:#64748b;">'+t.freq+'</td><td><select onchange="peTaskStatus('+i+',this.value)" style="background:#0a0e1a;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;font-size:8px;padding:2px 5px;"><option'+(t.status==='Open'?' selected':'')+'>Open</option><option'+(t.status==='In Progress'?' selected':'')+'>In Progress</option><option'+(t.status==='Done'?' selected':'')+'>Done</option></select></td><td><button onclick="peDelTask('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peTaskStatus=function(i,v){peData.tasks[i].status=v;peSave();peRefreshStats();};
+window.peDelTask=function(i){if(confirm('Delete?')){peData.tasks.splice(i,1);peSave();peRenderTasks();}};
+
+window.peAddCandidate=function(){
+  var n=document.getElementById('pe-c-name').value.trim();
+  if(!n){alert('Candidate name required.');return;}
+  peData.candidates.push({id:Date.now(),name:n,email:document.getElementById('pe-c-email').value,
+    phone:document.getElementById('pe-c-phone').value,yrs:document.getElementById('pe-c-yrs').value,
+    qb:document.getElementById('pe-c-qb').value,fund:document.getElementById('pe-c-fund').value,
+    re:document.getElementById('pe-c-re').value,status:document.getElementById('pe-c-status').value,
+    src:document.getElementById('pe-c-src').value,notes:document.getElementById('pe-c-notes').value});
+  peSave(); peRenderCandidates(); peToggleCandForm();
+};
+function peRenderCandidates(){
+  var tb=document.getElementById('pe-cand-tbody');
+  if(!peData.candidates.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No candidates yet.</td></tr>';return;}
+  var sc={'New':'pe-b-b','Screening':'pe-b-a','Interview':'pe-b-a','Assessment':'pe-b-a','Offer':'pe-b-g','Hired':'pe-b-g','Declined':'pe-b-r'};
+  tb.innerHTML=peData.candidates.map(function(c,i){
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+'"><td style="font-weight:600;color:#e2e8f0;">'+c.name+'</td><td style="color:#4a8fd4;font-size:8px;">'+c.email+'</td><td style="text-align:center;">'+c.yrs+'</td><td><span class="pe-badge '+(c.qb==='Expert'?'pe-b-g':c.qb==='Proficient'?'pe-b-a':'pe-b-r')+'">'+c.qb+'</span></td><td>'+c.fund+'</td><td>'+c.re+'</td><td style="color:#64748b;">'+c.src+'</td><td><span class="pe-badge '+(sc[c.status]||'pe-b-b')+'">'+c.status+'</span></td><td style="font-size:8px;color:#64748b;max-width:120px;">'+c.notes.slice(0,60)+'</td><td><button onclick="peDelCand('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peDelCand=function(i){if(confirm('Delete?')){peData.candidates.splice(i,1);peSave();peRenderCandidates();}};
+
+window.peExport=function(type){
+  var rows=[];
+  if(type==='entities'){rows=[['Name','Type','Class','QB File','FYE','EIN','Status','Notes']];peData.entities.forEach(function(e){rows.push([e.name,e.type,e.cls,e.qb,e.fy,e.ein,e.status,e.notes]);});}
+  else if(type==='investors'){rows=[['Name','Type','Committed','Called','Entity','Email','Phone','Frequency']];peData.investors.forEach(function(i){rows.push([i.name,i.type,i.committed,i.called,i.entity,i.email,i.phone,i.freq]);});}
+  else if(type==='tasks'){rows=[['Task','Category','Entity','Assigned','Due','Priority','Frequency','Status','Notes']];peData.tasks.forEach(function(t){rows.push([t.name,t.cat,t.entity,t.assign,t.due,t.pri,t.freq,t.status,t.notes]);});}
+  else if(type==='candidates'){rows=[['Name','Email','Phone','Yrs Exp','QB','Fund','RE/Hosp','Status','Source','Notes']];peData.candidates.forEach(function(c){rows.push([c.name,c.email,c.phone,c.yrs,c.qb,c.fund,c.re,c.status,c.src,c.notes]);});}
+  var csv=rows.map(function(r){return r.map(function(v){return '"'+(v||'').toString().replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='pe_'+type+'.csv';a.click();
+};
+
+window.savePENote=function(){
+  var n=document.getElementById('pe-resp-notes').value;
+  localStorage.setItem('pe_notes',n);
+  document.getElementById('pe-note-status').textContent='Saved.';
+  setTimeout(function(){document.getElementById('pe-note-status').textContent='';},2000);
+};
+
+window.peAddCalItem=function(){
+  var name=prompt('Report/Deliverable name:');
+  if(!name)return;
+  var tb=document.getElementById('pe-cal-tbody');
+  var row=document.createElement('tr');
+  row.innerHTML='<td style="font-weight:600;">'+name+'</td><td>Custom</td><td>--</td><td>--</td><td>--</td><td><span class="pe-badge pe-b-gold" style="background:rgba(201,165,92,0.1);color:#C9A55C;border:1px solid rgba(201,165,92,0.3);">CUSTOM</span></td>';
+  tb.appendChild(row);
+};
+
+// Restore saved note
+var savedNote=localStorage.getItem('pe_notes');
+if(savedNote)document.getElementById('pe-resp-notes').value=savedNote;
+
+// Init renders
+peRenderEntities(); peRenderInvestors(); peRenderTasks(); peRenderCandidates();
+peRefreshStats();
+})();
+</script>
+</div>
+
+</body></html>');
   w.document.close();w.print();
 }
 
@@ -933,5 +1466,537 @@ function loginPing(user, role, portal) {
 }
 
 </script>
+
+<!--                       PE ACCOUNTING / FUND ADMIN TAB                       -->
+<div id="panel-peaccounting" class="panel" style="display:none;padding:0;">
+<style>
+.pe-wrap{padding:16px;background:var(--bg,#020912);min-height:600px;}
+.pe-hdr{background:linear-gradient(135deg,#0f2940,#1e3a5f);border:1px solid rgba(74,143,212,0.4);padding:14px 18px;margin-bottom:14px;}
+.pe-hdr-title{font-size:15px;font-weight:900;color:#e2e8f0;letter-spacing:2px;}
+.pe-hdr-sub{font-size:9px;color:#64748b;letter-spacing:1.5px;margin-top:3px;}
+.pe-tabs{display:flex;gap:0;border-bottom:1px solid rgba(74,143,212,0.2);margin-bottom:14px;overflow-x:auto;}
+.pe-tab{padding:9px 16px;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;background:transparent;border-top:none;border-left:none;border-right:none;font-family:inherit;}
+.pe-tab.on{color:#4a8fd4;border-bottom-color:#4a8fd4;}
+.pe-tab:hover{color:#e2e8f0;}
+.pe-panel{display:none;}
+.pe-panel.on{display:block;}
+.pe-sec{font-size:9px;font-weight:800;letter-spacing:2px;color:#4a8fd4;border-bottom:1px solid rgba(74,143,212,0.2);padding-bottom:5px;margin-bottom:12px;text-transform:uppercase;}
+.pe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px;}
+.pe-card{background:#0d1117;border:1px solid rgba(74,143,212,0.15);padding:12px;}
+.pe-card-n{font-size:22px;font-weight:900;line-height:1;}
+.pe-card-l{font-size:8px;color:#64748b;letter-spacing:1.5px;margin-top:3px;text-transform:uppercase;}
+.pe-tbl-wrap{overflow-x:auto;}
+.pe-tbl{width:100%;border-collapse:collapse;font-size:9px;}
+.pe-tbl th{background:rgba(74,143,212,0.1);padding:6px 9px;font-size:8px;font-weight:700;letter-spacing:1.5px;color:#C9A55C;text-align:left;border-bottom:1px solid rgba(74,143,212,0.2);white-space:nowrap;}
+.pe-tbl td{padding:6px 9px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;color:#e2e8f0;}
+.pe-tbl tr:hover td{background:rgba(74,143,212,0.04);}
+.pe-badge{padding:2px 8px;font-size:8px;font-weight:700;letter-spacing:0.5px;}
+.pe-b-g{background:rgba(34,197,94,0.12);color:#22c55e;border:1px solid rgba(34,197,94,0.25);}
+.pe-b-a{background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);}
+.pe-b-r{background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.2);}
+.pe-b-b{background:rgba(74,143,212,0.1);color:#4a8fd4;border:1px solid rgba(74,143,212,0.25);}
+.pe-form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:12px;}
+.pe-fld label{font-size:8px;font-weight:700;letter-spacing:1.5px;color:#64748b;display:block;margin-bottom:3px;text-transform:uppercase;}
+.pe-fld input,.pe-fld select,.pe-fld textarea{width:100%;background:#0d1117;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;padding:7px 9px;font-size:9px;outline:none;font-family:inherit;}
+.pe-fld input:focus,.pe-fld select:focus{border-color:#4a8fd4;}
+.pe-btn{padding:8px 18px;font-size:9px;font-weight:800;letter-spacing:1.5px;border:none;cursor:pointer;transition:.2s;}
+.pe-btn-blue{background:#4a8fd4;color:#fff;}
+.pe-btn-gold{background:rgba(201,165,92,0.12);border:1px solid rgba(201,165,92,0.3);color:#C9A55C;}
+.pe-btn-ghost{background:transparent;border:1px solid rgba(74,143,212,0.3);color:#64748b;font-size:9px;font-weight:700;cursor:pointer;padding:6px 12px;}
+.pe-desc-box{background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:14px;}
+.pe-desc-box p{font-size:10px;color:#94a3b8;line-height:1.7;margin-bottom:8px;}
+.pe-checklist{list-style:none;padding:0;margin:0;}
+.pe-checklist li{font-size:9px;color:#e2e8f0;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:8px;}
+.pe-checklist li::before{content:"\2713";color:#22c55e;font-weight:900;font-size:10px;flex-shrink:0;}
+.pe-skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-bottom:12px;}
+.pe-skill{background:#0d1117;border:1px solid rgba(74,143,212,0.15);padding:8px 10px;font-size:9px;color:#e2e8f0;display:flex;align-items:center;gap:6px;}
+.pe-skill::before{content:"\25C6";color:#4a8fd4;font-size:8px;}
+.pe-timeline{display:flex;flex-direction:column;gap:0;}
+.pe-tl-item{display:grid;grid-template-columns:90px 1fr;gap:0;position:relative;}
+.pe-tl-dot{display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+.pe-tl-circle{width:10px;height:10px;border-radius:50%;background:#4a8fd4;flex-shrink:0;}
+.pe-tl-line{width:1px;flex:1;background:rgba(74,143,212,0.2);margin-top:2px;}
+.pe-tl-content{padding:4px 0 16px 12px;}
+.pe-tl-date{font-size:8px;color:#64748b;font-weight:700;letter-spacing:1px;}
+.pe-tl-text{font-size:9px;color:#e2e8f0;line-height:1.5;margin-top:2px;}
+</style>
+
+<div class="pe-wrap">
+  <!-- HEADER -->
+  <div class="pe-hdr">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div class="pe-hdr-title">&#9632; PRIVATE EQUITY FUND ACCOUNTING &amp; ADMINISTRATION</div>
+        <div class="pe-hdr-sub">REAL ESTATE &bull; LODGING &amp; HOSPITALITY &bull; MULTI-ENTITY FUND MANAGEMENT &bull; INVESTOR RELATIONS</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="pe-badge pe-b-b">REAL ESTATE / LODGING</span>
+        <span class="pe-badge pe-b-gold" style="background:rgba(201,165,92,0.1);color:#C9A55C;border:1px solid rgba(201,165,92,0.3);">FUND ADMIN</span>
+        <span class="pe-badge pe-b-g">MULTI-ENTITY</span>
+        <button class="pe-btn pe-btn-gold" onclick="window.print()" style="margin:0;">&#9113; PRINT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB-TABS -->
+  <div class="pe-tabs">
+    <button class="pe-tab on" onclick="peSub('overview',this)">OVERVIEW</button>
+    <button class="pe-tab" onclick="peSub('responsibilities',this)">RESPONSIBILITIES</button>
+    <button class="pe-tab" onclick="peSub('skills',this)">SKILLS &amp; SYSTEMS</button>
+    <button class="pe-tab" onclick="peSub('entities',this)">ENTITY TRACKER</button>
+    <button class="pe-tab" onclick="peSub('investors',this)">INVESTOR RELATIONS</button>
+    <button class="pe-tab" onclick="peSub('tasks',this)">TASK BOARD</button>
+    <button class="pe-tab" onclick="peSub('calendar',this)">REPORTING CALENDAR</button>
+    <button class="pe-tab" onclick="peSub('candidates',this)">CANDIDATES</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="pesub-overview" class="pe-panel on">
+    <div class="pe-grid">
+      <div class="pe-card"><div class="pe-card-n" style="color:#4a8fd4;" id="pe-entities-count">0</div><div class="pe-card-l">Entities Tracked</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#C9A55C;" id="pe-investors-count">0</div><div class="pe-card-l">Investors</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#22c55e;" id="pe-tasks-open">0</div><div class="pe-card-l">Open Tasks</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#f59e0b;" id="pe-tasks-due">0</div><div class="pe-card-l">Due This Week</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#ef4444;" id="pe-tasks-overdue">0</div><div class="pe-card-l">Overdue</div></div>
+      <div class="pe-card"><div class="pe-card-n" style="color:#a78bfa;" id="pe-candidates-count">0</div><div class="pe-card-l">Candidates</div></div>
+    </div>
+    <div class="pe-sec">POSITION SUMMARY</div>
+    <div class="pe-desc-box">
+      <p>A Private Equity group specializing in <strong style="color:#4a8fd4;">Real Estate / Lodging &amp; Hospitality</strong> and managing multiple entities is seeking an experienced accountant to perform day-to-day accounting functions and fund administration, including investor reporting and relations, financial statement reporting, fund accounting, construction project accounting, intercompany transactions, journal entries, bank reconciliations, weekly A/P, cost allocations, consolidations, electronic file maintenance, and related administrative duties.</p>
+      <p>Must be proficient in project accounting with thorough knowledge of various Accounting Systems, currently <strong style="color:#C9A55C;">QuickBooks</strong>. Includes preparing and reviewing financials, partnership accounting, working with third-party fund administrator, accurately posting transactions, capital accounts, account reconciling, receipts, ACH and check payments, creating vendors, generating custom reports, entity maintenance, 1099 reporting. Familiarity with fund accounting and administration is a plus.</p>
+      <p style="color:#4a8fd4;font-weight:700;font-size:9px;letter-spacing:1.5px;">INDUSTRY: Real Estate &bull; Lodging &bull; Hospitality &bull; Private Equity &bull; Fund Administration</p>
+    </div>
+    <div class="pe-sec">KEY FOCUS AREAS</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#4a8fd4;letter-spacing:1.5px;margin-bottom:8px;">ACCOUNTING FUNCTIONS</div>
+        <ul class="pe-checklist">
+          <li>Daily journal entries &amp; transaction posting</li>
+          <li>Bank reconciliations (all entities)</li>
+          <li>Weekly Accounts Payable (AP)</li>
+          <li>ACH &amp; check payment processing</li>
+          <li>Cost allocations &amp; intercompany transactions</li>
+          <li>Consolidations across multiple entities</li>
+          <li>Capital account maintenance</li>
+          <li>1099 reporting &amp; vendor management</li>
+        </ul>
+      </div>
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#C9A55C;letter-spacing:1.5px;margin-bottom:8px;">FUND ADMINISTRATION</div>
+        <ul class="pe-checklist">
+          <li>Investor reporting &amp; capital statements</li>
+          <li>Partnership accounting (LP/GP structures)</li>
+          <li>Third-party fund administrator liaison</li>
+          <li>Financial statement preparation &amp; review</li>
+          <li>Construction project accounting</li>
+          <li>Fund accounting &amp; NAV calculations</li>
+          <li>Custom report generation</li>
+          <li>Electronic file maintenance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPONSIBILITIES -->
+  <div id="pesub-responsibilities" class="pe-panel">
+    <div class="pe-sec">FULL JOB RESPONSIBILITIES</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#4a8fd4;letter-spacing:1.5px;margin-bottom:8px;">DAILY / WEEKLY</div>
+        <ul class="pe-checklist">
+          <li>Journal entries &amp; posting transactions</li>
+          <li>Bank reconciliations</li>
+          <li>Weekly A/P processing</li>
+          <li>ACH &amp; check payments</li>
+          <li>Receipt management</li>
+          <li>Vendor creation &amp; maintenance</li>
+          <li>Electronic file maintenance</li>
+        </ul>
+      </div>
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#C9A55C;letter-spacing:1.5px;margin-bottom:8px;">MONTHLY / QUARTERLY</div>
+        <ul class="pe-checklist">
+          <li>Financial statement prep &amp; review</li>
+          <li>Cost allocations</li>
+          <li>Intercompany transactions</li>
+          <li>Consolidations</li>
+          <li>Capital account reconciliation</li>
+          <li>Construction project accounting</li>
+          <li>Partnership accounting</li>
+          <li>Custom report generation</li>
+        </ul>
+      </div>
+      <div class="pe-desc-box" style="margin:0;">
+        <div style="font-size:9px;font-weight:800;color:#22c55e;letter-spacing:1.5px;margin-bottom:8px;">FUND ADMIN / ANNUAL</div>
+        <ul class="pe-checklist">
+          <li>Investor reporting &amp; relations</li>
+          <li>Capital statements to LPs</li>
+          <li>Third-party fund admin coordination</li>
+          <li>Fund accounting &amp; NAV</li>
+          <li>1099 reporting</li>
+          <li>Entity maintenance</li>
+          <li>Year-end financial statements</li>
+          <li>Audit support</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:12px;" class="pe-sec">NOTES SECTION</div>
+    <textarea id="pe-resp-notes" style="width:100%;min-height:100px;background:#0d1117;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;padding:10px;font-size:9px;font-family:inherit;resize:vertical;outline:none;" placeholder="Add notes about the position, requirements, candidates..."></textarea>
+    <button class="pe-btn pe-btn-blue" onclick="savePENote()">SAVE NOTES</button>
+    <span id="pe-note-status" style="font-size:9px;color:#22c55e;margin-left:10px;"></span>
+  </div>
+
+  <!-- SKILLS & SYSTEMS -->
+  <div id="pesub-skills" class="pe-panel">
+    <div class="pe-sec">REQUIRED SYSTEMS &amp; SOFTWARE</div>
+    <div class="pe-skill-grid">
+      <div class="pe-skill" style="border-color:rgba(201,165,92,0.3);color:#C9A55C;">QuickBooks (Primary)</div>
+      <div class="pe-skill">General Ledger Systems</div>
+      <div class="pe-skill">Fund Administration Software</div>
+      <div class="pe-skill">Excel / Google Sheets</div>
+      <div class="pe-skill">ACH / Wire Processing</div>
+      <div class="pe-skill">Document Management</div>
+      <div class="pe-skill">Partnership Accounting</div>
+      <div class="pe-skill">Project Accounting</div>
+      <div class="pe-skill">Consolidation Tools</div>
+      <div class="pe-skill">1099 / Tax Reporting</div>
+      <div class="pe-skill">Investor Portal</div>
+      <div class="pe-skill">Bank Reconciliation</div>
+    </div>
+    <div class="pe-sec">ACCOUNTING COMPETENCIES</div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>COMPETENCY</th><th>CATEGORY</th><th>LEVEL REQUIRED</th><th>NOTES</th></tr></thead>
+        <tbody>
+          <tr><td>Fund Accounting &amp; NAV</td><td>Fund Admin</td><td><span class="pe-badge pe-b-r">EXPERT</span></td><td>Core requirement</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Partnership / LP-GP Accounting</td><td>Fund Admin</td><td><span class="pe-badge pe-b-r">EXPERT</span></td><td>Multiple entities</td></tr>
+          <tr><td>QuickBooks</td><td>Software</td><td><span class="pe-badge pe-b-r">EXPERT</span></td><td>Current system</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Construction Project Accounting</td><td>Real Estate</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>RE/Hospitality focus</td></tr>
+          <tr><td>Consolidations</td><td>Reporting</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>Multi-entity</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Investor Reporting &amp; Relations</td><td>Fund Admin</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>LP capital statements</td></tr>
+          <tr><td>Intercompany Transactions</td><td>Accounting</td><td><span class="pe-badge pe-b-a">PROFICIENT</span></td><td>Multiple entities</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>Bank Reconciliations</td><td>Accounting</td><td><span class="pe-badge pe-b-g">STANDARD</span></td><td>All entities</td></tr>
+          <tr><td>1099 Reporting</td><td>Tax/Compliance</td><td><span class="pe-badge pe-b-g">STANDARD</span></td><td>Annual</td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td>A/P Processing</td><td>Accounting</td><td><span class="pe-badge pe-b-g">STANDARD</span></td><td>Weekly cycle</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ENTITY TRACKER -->
+  <div id="pesub-entities" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">ENTITY REGISTRY</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleEntityForm()">+ ADD ENTITY</button>
+      <button class="pe-btn-ghost" onclick="peExport('entities')">EXPORT CSV</button>
+    </div>
+    <div id="pe-entity-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Entity Name *</label><input id="pe-e-name" placeholder="ABC Partners LP..."></div>
+        <div class="pe-fld"><label>Entity Type</label><select id="pe-e-type"><option>LP (Limited Partnership)</option><option>LLC</option><option>GP (General Partner)</option><option>REIT</option><option>JV (Joint Venture)</option><option>Trust</option><option>Corporation</option></select></div>
+        <div class="pe-fld"><label>Asset Class</label><select id="pe-e-class"><option>Real Estate</option><option>Lodging / Hotel</option><option>Hospitality</option><option>Mixed Use</option><option>Construction</option><option>Retail</option><option>Industrial</option></select></div>
+        <div class="pe-fld"><label>QuickBooks Company File</label><input id="pe-e-qb" placeholder="CompanyName.QBW..."></div>
+        <div class="pe-fld"><label>Fiscal Year End</label><select id="pe-e-fy"><option>December 31</option><option>March 31</option><option>June 30</option><option>September 30</option></select></div>
+        <div class="pe-fld"><label>Status</label><select id="pe-e-status"><option>Active</option><option>Winding Down</option><option>Closed</option></select></div>
+        <div class="pe-fld"><label>EIN</label><input id="pe-e-ein" placeholder="XX-XXXXXXX"></div>
+        <div class="pe-fld"><label>Notes</label><input id="pe-e-notes" placeholder="Notes..."></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddEntity()">SAVE ENTITY</button>
+      <button class="pe-btn-ghost" onclick="peToggleEntityForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>#</th><th>ENTITY NAME</th><th>TYPE</th><th>ASSET CLASS</th><th>QB FILE</th><th>FYE</th><th>EIN</th><th>STATUS</th><th>NOTES</th><th></th></tr></thead>
+        <tbody id="pe-entity-tbody"><tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No entities added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- INVESTOR RELATIONS -->
+  <div id="pesub-investors" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">INVESTOR REGISTRY</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleInvForm()">+ ADD INVESTOR</button>
+      <button class="pe-btn-ghost" onclick="peExport('investors')">EXPORT CSV</button>
+    </div>
+    <div id="pe-inv-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Investor Name *</label><input id="pe-i-name" placeholder="Full name or entity..."></div>
+        <div class="pe-fld"><label>Type</label><select id="pe-i-type"><option>LP (Limited Partner)</option><option>GP (General Partner)</option><option>Preferred Equity</option><option>Common Equity</option><option>Debt / Mezzanine</option></select></div>
+        <div class="pe-fld"><label>Capital Committed ($)</label><input id="pe-i-committed" type="number" placeholder="0"></div>
+        <div class="pe-fld"><label>Capital Called ($)</label><input id="pe-i-called" type="number" placeholder="0"></div>
+        <div class="pe-fld"><label>Entity</label><input id="pe-i-entity" placeholder="Which fund/entity..."></div>
+        <div class="pe-fld"><label>Email</label><input id="pe-i-email" placeholder="investor@..."></div>
+        <div class="pe-fld"><label>Phone</label><input id="pe-i-phone" placeholder="..."></div>
+        <div class="pe-fld"><label>Reporting Frequency</label><select id="pe-i-freq"><option>Quarterly</option><option>Monthly</option><option>Annual</option><option>On-demand</option></select></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddInvestor()">SAVE INVESTOR</button>
+      <button class="pe-btn-ghost" onclick="peToggleInvForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>#</th><th>INVESTOR</th><th>TYPE</th><th>COMMITTED</th><th>CALLED</th><th>UNCALLED</th><th>ENTITY</th><th>REPORTING</th><th>LAST REPORT</th><th></th></tr></thead>
+        <tbody id="pe-inv-tbody"><tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No investors added yet.</td></tr></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;background:#0d1117;border:1px solid rgba(201,165,92,0.2);padding:12px;">
+      <div style="font-size:9px;font-weight:800;color:#C9A55C;letter-spacing:1.5px;margin-bottom:8px;">CAPITAL SUMMARY</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">
+        <div style="text-align:center;padding:10px;background:rgba(74,143,212,0.06);border:1px solid rgba(74,143,212,0.15);"><div style="font-size:18px;font-weight:900;color:#4a8fd4;" id="pe-cap-committed">$0</div><div style="font-size:8px;color:#64748b;">Total Committed</div></div>
+        <div style="text-align:center;padding:10px;background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.15);"><div style="font-size:18px;font-weight:900;color:#22c55e;" id="pe-cap-called">$0</div><div style="font-size:8px;color:#64748b;">Total Called</div></div>
+        <div style="text-align:center;padding:10px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);"><div style="font-size:18px;font-weight:900;color:#f59e0b;" id="pe-cap-uncalled">$0</div><div style="font-size:8px;color:#64748b;">Uncalled Capital</div></div>
+        <div style="text-align:center;padding:10px;background:rgba(201,165,92,0.06);border:1px solid rgba(201,165,92,0.15);"><div style="font-size:18px;font-weight:900;color:#C9A55C;" id="pe-cap-investors">0</div><div style="font-size:8px;color:#64748b;">Investors</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK BOARD -->
+  <div id="pesub-tasks" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">ACCOUNTING TASK BOARD</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleTaskForm()">+ ADD TASK</button>
+      <button class="pe-btn-ghost" onclick="peExport('tasks')">EXPORT CSV</button>
+    </div>
+    <div id="pe-task-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Task *</label><input id="pe-t-name" placeholder="Task description..."></div>
+        <div class="pe-fld"><label>Category</label><select id="pe-t-cat">
+          <option>Journal Entries</option><option>Bank Reconciliation</option><option>Accounts Payable</option>
+          <option>Financial Statements</option><option>Investor Reporting</option><option>Fund Admin</option>
+          <option>Construction Accounting</option><option>Consolidations</option><option>Tax / 1099</option>
+          <option>Entity Maintenance</option><option>Intercompany</option><option>Other</option>
+        </select></div>
+        <div class="pe-fld"><label>Entity</label><input id="pe-t-entity" placeholder="Which entity..."></div>
+        <div class="pe-fld"><label>Assigned To</label><input id="pe-t-assign" placeholder="Name..."></div>
+        <div class="pe-fld"><label>Due Date</label><input type="date" id="pe-t-due"></div>
+        <div class="pe-fld"><label>Priority</label><select id="pe-t-pri"><option>High</option><option>Medium</option><option>Low</option></select></div>
+        <div class="pe-fld"><label>Frequency</label><select id="pe-t-freq"><option>One-time</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+        <div class="pe-fld"><label>Notes</label><input id="pe-t-notes" placeholder="Notes..."></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddTask()">SAVE TASK</button>
+      <button class="pe-btn-ghost" onclick="peToggleTaskForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>TASK</th><th>CATEGORY</th><th>ENTITY</th><th>ASSIGNED</th><th>DUE</th><th>PRIORITY</th><th>FREQ</th><th>STATUS</th><th></th></tr></thead>
+        <tbody id="pe-task-tbody"><tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">No tasks yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REPORTING CALENDAR -->
+  <div id="pesub-calendar" class="pe-panel">
+    <div class="pe-sec">FUND REPORTING CALENDAR</div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>REPORT / DELIVERABLE</th><th>FREQUENCY</th><th>AUDIENCE</th><th>DUE</th><th>SYSTEM</th><th>STATUS</th></tr></thead>
+        <tbody id="pe-cal-tbody">
+          <tr><td style="font-weight:600;">Monthly Financial Statements</td><td>Monthly</td><td>Management / Fund Admin</td><td>15th of following month</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">LP Capital Statements</td><td>Quarterly</td><td>Limited Partners</td><td>45 days after quarter end</td><td>Fund Admin System</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr><td style="font-weight:600;">Quarterly Investor Report</td><td>Quarterly</td><td>All Investors</td><td>30 days after quarter end</td><td>Investor Portal</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">Bank Reconciliations</td><td>Monthly</td><td>Internal</td><td>10th of following month</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr><td style="font-weight:600;">Weekly A/P Run</td><td>Weekly</td><td>Internal / Vendors</td><td>Every Friday</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">Construction Cost Reports</td><td>Monthly</td><td>Management / Lenders</td><td>10th of following month</td><td>QuickBooks / Project</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr><td style="font-weight:600;">Consolidated Financials</td><td>Quarterly</td><td>Fund Management</td><td>45 days after quarter end</td><td>QuickBooks</td><td><span class="pe-badge pe-b-b">RECURRING</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">Annual Audit Package</td><td>Annual</td><td>Auditors / LPs</td><td>90 days after year end</td><td>All Systems</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+          <tr><td style="font-weight:600;">1099 Reporting</td><td>Annual</td><td>IRS / Vendors</td><td>January 31</td><td>QuickBooks</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+          <tr style="background:rgba(255,255,255,0.02);"><td style="font-weight:600;">K-1 Preparation</td><td>Annual</td><td>Partners / LPs</td><td>March 15</td><td>Tax Software</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+          <tr><td style="font-weight:600;">Year-End Close</td><td>Annual</td><td>All Entities</td><td>January 31</td><td>QuickBooks</td><td><span class="pe-badge pe-b-a">ANNUAL</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="pe-btn pe-btn-gold" onclick="peAddCalItem()">+ ADD CUSTOM REPORTING ITEM</button>
+    </div>
+  </div>
+
+  <!-- CANDIDATES -->
+  <div id="pesub-candidates" class="pe-panel">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+      <div class="pe-sec" style="margin:0;border:none;padding:0;flex:1;">CANDIDATE TRACKER</div>
+      <button class="pe-btn pe-btn-blue" onclick="peToggleCandForm()">+ ADD CANDIDATE</button>
+      <button class="pe-btn-ghost" onclick="peExport('candidates')">EXPORT CSV</button>
+    </div>
+    <div id="pe-cand-form" style="display:none;background:#0d1117;border:1px solid rgba(74,143,212,0.2);padding:14px;margin-bottom:12px;">
+      <div class="pe-form-grid">
+        <div class="pe-fld"><label>Candidate Name *</label><input id="pe-c-name" placeholder="Full name..."></div>
+        <div class="pe-fld"><label>Email</label><input id="pe-c-email" placeholder="email@..."></div>
+        <div class="pe-fld"><label>Phone</label><input id="pe-c-phone" placeholder="..."></div>
+        <div class="pe-fld"><label>Years Experience</label><input id="pe-c-yrs" type="number" placeholder="0"></div>
+        <div class="pe-fld"><label>QuickBooks Proficiency</label><select id="pe-c-qb"><option>Expert</option><option>Proficient</option><option>Familiar</option><option>None</option></select></div>
+        <div class="pe-fld"><label>Fund Accounting Exp</label><select id="pe-c-fund"><option>Yes - Fund Accounting</option><option>Yes - Fund Admin</option><option>Familiar</option><option>No</option></select></div>
+        <div class="pe-fld"><label>RE / Hospitality Exp</label><select id="pe-c-re"><option>Yes</option><option>Some</option><option>No</option></select></div>
+        <div class="pe-fld"><label>Status</label><select id="pe-c-status"><option>New</option><option>Screening</option><option>Interview</option><option>Assessment</option><option>Offer</option><option>Hired</option><option>Declined</option></select></div>
+        <div class="pe-fld"><label>Source</label><select id="pe-c-src"><option>LinkedIn</option><option>Indeed</option><option>Referral</option><option>Agency</option><option>Direct</option></select></div>
+        <div class="pe-fld" style="grid-column:1/-1;"><label>Notes</label><textarea id="pe-c-notes" style="width:100%;background:#0a0e1a;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;padding:7px;font-size:9px;font-family:inherit;height:50px;resize:none;outline:none;" placeholder="Interview notes, skills, availability..."></textarea></div>
+      </div>
+      <button class="pe-btn pe-btn-blue" onclick="peAddCandidate()">SAVE CANDIDATE</button>
+      <button class="pe-btn-ghost" onclick="peToggleCandForm()" style="margin-left:8px;">CANCEL</button>
+    </div>
+    <div class="pe-tbl-wrap">
+      <table class="pe-tbl">
+        <thead><tr><th>CANDIDATE</th><th>EMAIL</th><th>YRS EXP</th><th>QB</th><th>FUND EXP</th><th>RE/HOSP</th><th>SOURCE</th><th>STATUS</th><th>NOTES</th><th></th></tr></thead>
+        <tbody id="pe-cand-tbody"><tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No candidates added yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end pe-wrap -->
+
+<script>
+(function(){
+var peData = JSON.parse(localStorage.getItem('pe_data')||'{"entities":[],"investors":[],"tasks":[],"candidates":[]}');
+
+function peSave(){ localStorage.setItem('pe_data', JSON.stringify(peData)); peRefreshStats(); }
+
+function peRefreshStats(){
+  var today = new Date().toISOString().slice(0,10);
+  var open = peData.tasks.filter(function(t){return t.status!=='Done';});
+  var due = open.filter(function(t){return t.due && t.due >= today && t.due <= new Date(Date.now()+7*86400000).toISOString().slice(0,10);});
+  var od = open.filter(function(t){return t.due && t.due < today;});
+  document.getElementById('pe-entities-count').textContent = peData.entities.length;
+  document.getElementById('pe-investors-count').textContent = peData.investors.length;
+  document.getElementById('pe-tasks-open').textContent = open.length;
+  document.getElementById('pe-tasks-due').textContent = due.length;
+  document.getElementById('pe-tasks-overdue').textContent = od.length;
+  document.getElementById('pe-candidates-count').textContent = peData.candidates.length;
+  // Capital summary
+  var tc=0,cc=0;
+  peData.investors.forEach(function(i){tc+=parseFloat(i.committed)||0;cc+=parseFloat(i.called)||0;});
+  document.getElementById('pe-cap-committed').textContent='$'+tc.toLocaleString();
+  document.getElementById('pe-cap-called').textContent='$'+cc.toLocaleString();
+  document.getElementById('pe-cap-uncalled').textContent='$'+(tc-cc).toLocaleString();
+  document.getElementById('pe-cap-investors').textContent=peData.investors.length;
+}
+
+window.peSub = function(id, btn){
+  document.querySelectorAll('.pe-panel').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.pe-tab').forEach(function(t){t.classList.remove('on');});
+  document.getElementById('pesub-'+id).classList.add('on');
+  if(btn) btn.classList.add('on');
+};
+
+window.peToggleEntityForm=function(){var f=document.getElementById('pe-entity-form');f.style.display=f.style.display==='none'?'block':'none';};
+window.peToggleInvForm=function(){var f=document.getElementById('pe-inv-form');f.style.display=f.style.display==='none'?'block':'none';};
+window.peToggleTaskForm=function(){var f=document.getElementById('pe-task-form');f.style.display=f.style.display==='none'?'block':'none';};
+window.peToggleCandForm=function(){var f=document.getElementById('pe-cand-form');f.style.display=f.style.display==='none'?'block':'none';};
+
+window.peAddEntity=function(){
+  var n=document.getElementById('pe-e-name').value.trim();
+  if(!n){alert('Entity name required.');return;}
+  peData.entities.push({id:Date.now(),name:n,type:document.getElementById('pe-e-type').value,
+    cls:document.getElementById('pe-e-class').value,qb:document.getElementById('pe-e-qb').value,
+    fy:document.getElementById('pe-e-fy').value,status:document.getElementById('pe-e-status').value,
+    ein:document.getElementById('pe-e-ein').value,notes:document.getElementById('pe-e-notes').value});
+  peSave(); peRenderEntities(); peToggleEntityForm();
+};
+function peRenderEntities(){
+  var tb=document.getElementById('pe-entity-tbody');
+  if(!peData.entities.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No entities added yet.</td></tr>';return;}
+  tb.innerHTML=peData.entities.map(function(e,i){
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+'"><td style="color:#64748b;font-size:8px;">'+(i+1)+'</td><td style="font-weight:600;color:#e2e8f0;">'+e.name+'</td><td>'+e.type+'</td><td>'+e.cls+'</td><td style="color:#4a8fd4;font-size:8px;font-family:monospace;">'+e.qb+'</td><td>'+e.fy+'</td><td style="font-family:monospace;font-size:8px;">'+e.ein+'</td><td><span class="pe-badge '+(e.status==='Active'?'pe-b-g':'pe-b-r')+'">'+e.status+'</span></td><td style="color:#64748b;font-size:8px;">'+e.notes+'</td><td><button onclick="peDelEntity('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peDelEntity=function(i){if(confirm('Delete?')){peData.entities.splice(i,1);peSave();peRenderEntities();}};
+
+window.peAddInvestor=function(){
+  var n=document.getElementById('pe-i-name').value.trim();
+  if(!n){alert('Investor name required.');return;}
+  peData.investors.push({id:Date.now(),name:n,type:document.getElementById('pe-i-type').value,
+    committed:document.getElementById('pe-i-called').value,called:document.getElementById('pe-i-called').value,
+    entity:document.getElementById('pe-i-entity').value,email:document.getElementById('pe-i-email').value,
+    phone:document.getElementById('pe-i-phone').value,freq:document.getElementById('pe-i-freq').value,
+    lastReport:'--'});
+  peSave(); peRenderInvestors(); peToggleInvForm();
+};
+function peRenderInvestors(){
+  var tb=document.getElementById('pe-inv-tbody');
+  if(!peData.investors.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No investors yet.</td></tr>';return;}
+  tb.innerHTML=peData.investors.map(function(inv,i){
+    var com=parseFloat(inv.committed)||0,cal=parseFloat(inv.called)||0,unc=com-cal;
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+'"><td style="color:#64748b;">'+(i+1)+'</td><td style="font-weight:600;color:#e2e8f0;">'+inv.name+'</td><td>'+inv.type+'</td><td style="color:#4a8fd4;">$'+com.toLocaleString()+'</td><td style="color:#22c55e;">$'+cal.toLocaleString()+'</td><td style="color:#f59e0b;">$'+unc.toLocaleString()+'</td><td>'+inv.entity+'</td><td>'+inv.freq+'</td><td style="color:#64748b;">'+inv.lastReport+'</td><td><button onclick="peDelInvestor('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peDelInvestor=function(i){if(confirm('Delete?')){peData.investors.splice(i,1);peSave();peRenderInvestors();}};
+
+window.peAddTask=function(){
+  var n=document.getElementById('pe-t-name').value.trim();
+  if(!n){alert('Task required.');return;}
+  peData.tasks.push({id:Date.now(),name:n,cat:document.getElementById('pe-t-cat').value,
+    entity:document.getElementById('pe-t-entity').value,assign:document.getElementById('pe-t-assign').value,
+    due:document.getElementById('pe-t-due').value,pri:document.getElementById('pe-t-pri').value,
+    freq:document.getElementById('pe-t-freq').value,notes:document.getElementById('pe-t-notes').value,status:'Open'});
+  peSave(); peRenderTasks(); peToggleTaskForm();
+};
+function peRenderTasks(){
+  var tb=document.getElementById('pe-task-tbody');
+  var today=new Date().toISOString().slice(0,10);
+  if(!peData.tasks.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:#64748b;padding:20px;">No tasks yet.</td></tr>';return;}
+  tb.innerHTML=peData.tasks.map(function(t,i){
+    var od=t.due&&t.due<today&&t.status!=='Done';
+    var pri=t.pri==='High'?'pe-b-r':t.pri==='Medium'?'pe-b-a':'pe-b-g';
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+(od?'border-left:2px solid #ef4444;':'')+'"><td style="font-weight:600;color:#e2e8f0;">'+t.name+'</td><td><span class="pe-badge pe-b-b" style="font-size:7px;">'+t.cat+'</span></td><td style="color:#64748b;">'+t.entity+'</td><td>'+t.assign+'</td><td style="color:'+(od?'#ef4444':'#f59e0b')+';">'+t.due+'</td><td><span class="pe-badge '+pri+'">'+t.pri+'</span></td><td style="color:#64748b;">'+t.freq+'</td><td><select onchange="peTaskStatus('+i+',this.value)" style="background:#0a0e1a;border:1px solid rgba(74,143,212,0.2);color:#e2e8f0;font-size:8px;padding:2px 5px;"><option'+(t.status==='Open'?' selected':'')+'>Open</option><option'+(t.status==='In Progress'?' selected':'')+'>In Progress</option><option'+(t.status==='Done'?' selected':'')+'>Done</option></select></td><td><button onclick="peDelTask('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peTaskStatus=function(i,v){peData.tasks[i].status=v;peSave();peRefreshStats();};
+window.peDelTask=function(i){if(confirm('Delete?')){peData.tasks.splice(i,1);peSave();peRenderTasks();}};
+
+window.peAddCandidate=function(){
+  var n=document.getElementById('pe-c-name').value.trim();
+  if(!n){alert('Candidate name required.');return;}
+  peData.candidates.push({id:Date.now(),name:n,email:document.getElementById('pe-c-email').value,
+    phone:document.getElementById('pe-c-phone').value,yrs:document.getElementById('pe-c-yrs').value,
+    qb:document.getElementById('pe-c-qb').value,fund:document.getElementById('pe-c-fund').value,
+    re:document.getElementById('pe-c-re').value,status:document.getElementById('pe-c-status').value,
+    src:document.getElementById('pe-c-src').value,notes:document.getElementById('pe-c-notes').value});
+  peSave(); peRenderCandidates(); peToggleCandForm();
+};
+function peRenderCandidates(){
+  var tb=document.getElementById('pe-cand-tbody');
+  if(!peData.candidates.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">No candidates yet.</td></tr>';return;}
+  var sc={'New':'pe-b-b','Screening':'pe-b-a','Interview':'pe-b-a','Assessment':'pe-b-a','Offer':'pe-b-g','Hired':'pe-b-g','Declined':'pe-b-r'};
+  tb.innerHTML=peData.candidates.map(function(c,i){
+    return '<tr style="'+(i%2?'background:rgba(255,255,255,0.02);':'')+'"><td style="font-weight:600;color:#e2e8f0;">'+c.name+'</td><td style="color:#4a8fd4;font-size:8px;">'+c.email+'</td><td style="text-align:center;">'+c.yrs+'</td><td><span class="pe-badge '+(c.qb==='Expert'?'pe-b-g':c.qb==='Proficient'?'pe-b-a':'pe-b-r')+'">'+c.qb+'</span></td><td>'+c.fund+'</td><td>'+c.re+'</td><td style="color:#64748b;">'+c.src+'</td><td><span class="pe-badge '+(sc[c.status]||'pe-b-b')+'">'+c.status+'</span></td><td style="font-size:8px;color:#64748b;max-width:120px;">'+c.notes.slice(0,60)+'</td><td><button onclick="peDelCand('+i+')" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444;padding:2px 7px;font-size:8px;cursor:pointer;">DEL</button></td></tr>';
+  }).join('');
+}
+window.peDelCand=function(i){if(confirm('Delete?')){peData.candidates.splice(i,1);peSave();peRenderCandidates();}};
+
+window.peExport=function(type){
+  var rows=[];
+  if(type==='entities'){rows=[['Name','Type','Class','QB File','FYE','EIN','Status','Notes']];peData.entities.forEach(function(e){rows.push([e.name,e.type,e.cls,e.qb,e.fy,e.ein,e.status,e.notes]);});}
+  else if(type==='investors'){rows=[['Name','Type','Committed','Called','Entity','Email','Phone','Frequency']];peData.investors.forEach(function(i){rows.push([i.name,i.type,i.committed,i.called,i.entity,i.email,i.phone,i.freq]);});}
+  else if(type==='tasks'){rows=[['Task','Category','Entity','Assigned','Due','Priority','Frequency','Status','Notes']];peData.tasks.forEach(function(t){rows.push([t.name,t.cat,t.entity,t.assign,t.due,t.pri,t.freq,t.status,t.notes]);});}
+  else if(type==='candidates'){rows=[['Name','Email','Phone','Yrs Exp','QB','Fund','RE/Hosp','Status','Source','Notes']];peData.candidates.forEach(function(c){rows.push([c.name,c.email,c.phone,c.yrs,c.qb,c.fund,c.re,c.status,c.src,c.notes]);});}
+  var csv=rows.map(function(r){return r.map(function(v){return '"'+(v||'').toString().replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='pe_'+type+'.csv';a.click();
+};
+
+window.savePENote=function(){
+  var n=document.getElementById('pe-resp-notes').value;
+  localStorage.setItem('pe_notes',n);
+  document.getElementById('pe-note-status').textContent='Saved.';
+  setTimeout(function(){document.getElementById('pe-note-status').textContent='';},2000);
+};
+
+window.peAddCalItem=function(){
+  var name=prompt('Report/Deliverable name:');
+  if(!name)return;
+  var tb=document.getElementById('pe-cal-tbody');
+  var row=document.createElement('tr');
+  row.innerHTML='<td style="font-weight:600;">'+name+'</td><td>Custom</td><td>--</td><td>--</td><td>--</td><td><span class="pe-badge pe-b-gold" style="background:rgba(201,165,92,0.1);color:#C9A55C;border:1px solid rgba(201,165,92,0.3);">CUSTOM</span></td>';
+  tb.appendChild(row);
+};
+
+// Restore saved note
+var savedNote=localStorage.getItem('pe_notes');
+if(savedNote)document.getElementById('pe-resp-notes').value=savedNote;
+
+// Init renders
+peRenderEntities(); peRenderInvestors(); peRenderTasks(); peRenderCandidates();
+peRefreshStats();
+})();
+</script>
+</div>
+
 </body>
 </html>
